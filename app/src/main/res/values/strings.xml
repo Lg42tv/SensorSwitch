@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sensor Switch</string>
+    <string name="tile_label">Sensors Off</string>
+    <string name="tile_setup">Setup needed</string>
+    <string name="tile_error">Error</string>
+    <string name="switch_label">Sensors off</string>
+    <string name="status_not_running">Shizuku is not running. Start Shizuku, then come back.</string>
+    <string name="status_need_permission">Shizuku permission is required.</string>
+    <string name="status_ready">Shizuku connected.</string>
+    <string name="open_shizuku">Open Shizuku</string>
+    <string name="grant_permission">Grant permission</string>
+    <string name="shizuku_not_installed">Shizuku is not installed.</string>
+    <string name="add_tile">Add Quick Settings tile</string>
+    <string name="hint">Add the \"Sensors Off\" tile to your Quick Settings panel to toggle sensors from anywhere. While sensors are off, apps cannot read sensor data (same effect as the Developer options tile).</string>
+</resources>
