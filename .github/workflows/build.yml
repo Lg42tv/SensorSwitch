@@ -28,22 +28,27 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      # Secrets are not available to pull requests from forks, so this step is optional:
+      # Secrets are not available to pull requests from forks, so signing is optional:
       # without the keystore secret the workflow falls back to a debug build.
       - name: Decode signing keystore
         id: ks
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/SensorSwitch.jks"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/SensorSwitch.jks" >> "$GITHUB_ENV"
+            # Fail early with a clear message if the key, alias or password is wrong.
+            keytool -list -keystore "$RUNNER_TEMP/SensorSwitch.jks" \
+              -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
             echo "signed=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build signed release APK
         if: steps.ks.outputs.signed == 'true'
         env:
+          KEYSTORE_PATH: ${{ runner.temp }}/SensorSwitch.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
