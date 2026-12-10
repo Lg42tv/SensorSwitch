@@ -38,10 +38,26 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/SensorSwitch.jks"
-            # Fail early with a clear message if the key, alias or password is wrong.
-            keytool -list -keystore "$RUNNER_TEMP/SensorSwitch.jks" \
-              -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+            KS="$RUNNER_TEMP/SensorSwitch.jks"
+
+            # Strip stray spaces/newlines that often sneak in when pasting a secret.
+            if ! echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$KS"; then
+              echo "::error::KEYSTORE_BASE64 is not valid base64. Re-create the secret."
+              exit 1
+            fi
+
+            if ! keytool -list -keystore "$KS" -storepass "$KEYSTORE_PASSWORD" > "$RUNNER_TEMP/ks.txt" 2>&1; then
+              echo "::error::Could not open the keystore: wrong KEYSTORE_PASSWORD, or KEYSTORE_BASE64 is damaged/incomplete."
+              cat "$RUNNER_TEMP/ks.txt"
+              exit 1
+            fi
+
+            if ! grep -qi "^${KEY_ALIAS}," "$RUNNER_TEMP/ks.txt"; then
+              echo "::error::KEY_ALIAS '$KEY_ALIAS' not found in the keystore. Aliases in it:"
+              grep -iE "^[^ ]+, .*(PrivateKeyEntry|trustedCertEntry)" "$RUNNER_TEMP/ks.txt" | cut -d, -f1
+              exit 1
+            fi
+
             echo "signed=true" >> "$GITHUB_OUTPUT"
           fi
 
