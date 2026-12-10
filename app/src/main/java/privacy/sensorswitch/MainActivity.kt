@@ -78,6 +78,14 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val off = ShizukuClient.setSensorsOff(this@MainActivity, checked)
                     setSwitch(off)
+                    if (off != checked) {
+                        val details = ShizukuClient.lastError(this@MainActivity)
+                        Toast.makeText(
+                            this@MainActivity,
+                            getString(R.string.toggle_failed, details),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
                 } catch (t: Throwable) {
                     Toast.makeText(this@MainActivity, R.string.tile_error, Toast.LENGTH_SHORT).show()
                     refresh()

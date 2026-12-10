@@ -84,4 +84,8 @@ object ShizukuClient {
     /** Turns sensors off/on and returns the resulting "off" state. */
     suspend fun setSensorsOff(context: Context, off: Boolean): Boolean =
         connect(context.applicationContext).setRestricted(off)
+
+    /** Details about the last failure inside the privileged service. */
+    suspend fun lastError(context: Context): String =
+        connect(context.applicationContext).lastError()
 }

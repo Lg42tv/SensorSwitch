@@ -13,4 +13,5 @@
     <string name="shizuku_not_installed">Shizuku is not installed.</string>
     <string name="add_tile">Add Quick Settings tile</string>
     <string name="hint">Add the \"Sensors Off\" tile to your Quick Settings panel to toggle sensors from anywhere. While sensors are off, apps cannot read sensor data (same effect as the Developer options tile).</string>
+    <string name="toggle_failed">Could not change sensors: %1$s</string>
 </resources>
