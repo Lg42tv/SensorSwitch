@@ -4,15 +4,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Rounded background, tinted with the palette color by the widget provider -->
+    <!-- Rounded background: the widget provider draws it in the palette color -->
     <ImageView
         android:id="@+id/widget_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
-        android:scaleType="fitXY"
-        android:src="@drawable/widget_bg"
-        android:tint="#FF3C4046" />
+        android:scaleType="fitXY" />
 
     <ImageView
         android:id="@+id/widget_icon"

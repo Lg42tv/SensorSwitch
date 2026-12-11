@@ -24,7 +24,13 @@ import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.os.Bundle
 import android.widget.RemoteViews
 import android.widget.Toast
 import kotlinx.coroutines.CoroutineScope
@@ -56,6 +62,12 @@ class SensorWidgetProvider : AppWidgetProvider() {
                 pending.finish()
             }
         }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle
+    ) {
+        render(context, manager, intArrayOf(appWidgetId), null)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -109,11 +121,35 @@ class SensorWidgetProvider : AppWidgetProvider() {
                     R.id.widget_icon,
                     if (active) R.drawable.ic_tile_on else R.drawable.ic_tile_off
                 )
-                views.setInt(R.id.widget_bg, "setColorFilter", background)
+                views.setImageViewBitmap(R.id.widget_bg, backgroundBitmap(context, manager, id, background))
                 views.setInt(R.id.widget_icon, "setColorFilter", Color.WHITE)
                 views.setOnClickPendingIntent(R.id.widget_root, clickIntent(context, ready))
                 manager.updateAppWidget(id, views)
             }
+        }
+
+        /** A rounded rectangle in [color], drawn at the size the widget currently has. */
+        private fun backgroundBitmap(context: Context, manager: AppWidgetManager, id: Int, color: Int): Bitmap {
+            val options = manager.getAppWidgetOptions(id)
+            val metrics = context.resources.displayMetrics
+            val landscape =
+                context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val widthDp = options.getInt(
+                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+                else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 72
+            ).coerceAtLeast(40)
+            val heightDp = options.getInt(
+                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+                else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 72
+            ).coerceAtLeast(40)
+            val width = (widthDp * metrics.density).toInt().coerceIn(1, 1200)
+            val height = (heightDp * metrics.density).toInt().coerceIn(1, 1200)
+
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color = color }
+            val radius = 24 * metrics.density
+            Canvas(bitmap).drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), radius, radius, paint)
+            return bitmap
         }
 
         private fun clickIntent(context: Context, ready: Boolean): PendingIntent {
