@@ -55,7 +55,6 @@ class InfoPageActivity : AppCompatActivity() {
     private fun buildCredits(content: LinearLayout) {
         val card = newCard(content)
         credit(card, "Sensor Switch", getString(R.string.credit_app), AboutUi.REPO_URL)
-        credit(card, "Satfix", getString(R.string.credit_satfix), AboutUi.SATFIX_URL)
         credit(card, "Shizuku", getString(R.string.credit_shizuku), AboutUi.SHIZUKU_URL)
         credit(
             card, "Material Components for Android",

@@ -2,8 +2,17 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_off">
+    android:layout_height="match_parent">
+
+    <!-- Rounded background, tinted with the palette color by the widget provider -->
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg"
+        android:tint="#FF3C4046" />
 
     <ImageView
         android:id="@+id/widget_icon"
@@ -12,5 +21,6 @@
         android:contentDescription="@string/tile_label"
         android:padding="10dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_tile_off" />
+        android:src="@drawable/ic_tile_off"
+        android:tint="#FFFFFFFF" />
 </FrameLayout>

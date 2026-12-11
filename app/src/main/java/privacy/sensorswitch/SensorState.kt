@@ -1,0 +1,46 @@
+/*
+ * Sensor Switch - Quick Settings tile to turn system sensors off/on via Shizuku.
+ * Copyright (C) 2026 Sensor Switch contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package privacy.sensorswitch
+
+import android.content.Context
+
+/** The last known sensor state and the notification option, kept in SharedPreferences. */
+object SensorState {
+    private const val PREFS = "settings"
+    private const val KEY_OFF = "sensors_off"
+    private const val KEY_TAP_TURNS_OFF = "notification_tap_turns_off"
+
+    /** True when Sensor Switch is on, which means sensors are turned off. */
+    fun isOff(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_OFF, false)
+
+    fun setOff(context: Context, off: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_OFF, off).apply()
+    }
+
+    /** Tapping the notification turns Sensor Switch off (default). Otherwise it opens the app. */
+    fun tapTurnsOff(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_TAP_TURNS_OFF, true)
+
+    fun setTapTurnsOff(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_TAP_TURNS_OFF, value).apply()
+    }
+}

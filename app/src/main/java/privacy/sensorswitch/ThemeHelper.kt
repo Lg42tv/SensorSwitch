@@ -21,6 +21,7 @@ package privacy.sensorswitch
 import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 
 /** Stores the chosen mode (system, light, dark, high contrast) and color palette and applies them. */
@@ -79,17 +80,22 @@ object ThemeHelper {
 
     /** Call at the very start of onCreate(), before super.onCreate(). */
     fun apply(activity: Activity) {
-        val night = isNight(activity)
-        activity.setTheme(if (night) R.style.ThemeDark else R.style.ThemeLight)
-        val palette = getPalette(activity)
+        activity.setTheme(if (isNight(activity)) R.style.ThemeDark else R.style.ThemeLight)
+        applyOverlays(activity, activity.theme)
+    }
+
+    /** Adds the saved color palette (and high contrast) on top of a light or dark base theme. */
+    fun applyOverlays(context: Context, theme: Resources.Theme) {
+        val night = isNight(context)
+        val palette = getPalette(context)
         val overlay = if (palette == PALETTE_DYNAMIC) {
             if (night) R.style.PaletteDynamicDark else R.style.PaletteDynamicLight
         } else {
             if (night) PaletteData.DARK_STYLE[palette - 1] else PaletteData.LIGHT_STYLE[palette - 1]
         }
-        activity.theme.applyStyle(overlay, true)
-        if (get(activity) == HIGH_CONTRAST) {
-            activity.theme.applyStyle(R.style.OverlayBlack, true)
+        theme.applyStyle(overlay, true)
+        if (get(context) == HIGH_CONTRAST) {
+            theme.applyStyle(R.style.OverlayBlack, true)
         }
     }
 

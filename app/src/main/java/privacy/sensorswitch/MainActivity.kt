@@ -135,7 +135,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showState(off: Boolean) {
         setToggle(off)
-        statusText.setText(if (off) R.string.sensors_are_off else R.string.sensors_are_on)
+        statusText.text = "" // the line above the toggle is only used for setup problems
         setupButton.visibility = View.GONE
     }
 

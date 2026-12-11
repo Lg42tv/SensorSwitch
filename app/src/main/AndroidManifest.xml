@@ -57,6 +57,10 @@
                 android:resource="@xml/sensor_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".NotificationDismissReceiver"
+            android:exported="false" />
+
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

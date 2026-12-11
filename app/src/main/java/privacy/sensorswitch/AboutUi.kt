@@ -33,7 +33,6 @@ import android.widget.Toast
 /** Small helpers shared by the About, Licenses and Credits screens. */
 internal object AboutUi {
     const val REPO_URL = "https://github.com/Lg42tv/SensorSwitch"
-    const val SATFIX_URL = "https://github.com/Lg42tv/Satfix"
     const val SHIZUKU_URL = "https://github.com/RikkaApps/Shizuku"
     const val MATERIAL_URL = "https://github.com/material-components/material-components-android"
 

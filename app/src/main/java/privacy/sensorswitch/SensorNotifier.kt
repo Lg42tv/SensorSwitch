@@ -27,8 +27,9 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 
 /**
- * Shows the "sensors off" icon in the status bar (next to Wi-Fi etc.) while sensors are off.
- * Implemented as a silent, ongoing, low-importance notification; removed when sensors are back on.
+ * Shows the Sensor Switch icon in the status bar (next to Wi-Fi etc.) while it is on.
+ * Implemented as a silent, ongoing, low-importance notification. It is removed when the switch
+ * is turned off, and comes back by itself if the user swipes it away while the switch is on.
  */
 object SensorNotifier {
 
@@ -38,6 +39,7 @@ object SensorNotifier {
     /** [off] = true shows the icon, false removes it, null (state unknown) changes nothing. */
     fun update(context: Context, off: Boolean?) {
         if (off == null) return
+        SensorState.setOff(context, off)
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
 
         if (!off) {
@@ -59,31 +61,41 @@ object SensorNotifier {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             flags
         )
-        val turnOn = PendingIntent.getBroadcast(
+        val turnOff = PendingIntent.getBroadcast(
             context, 3,
             Intent(context, SensorWidgetProvider::class.java)
                 .setAction(SensorWidgetProvider.ACTION_TOGGLE),
             flags
         )
+        val dismissed = PendingIntent.getBroadcast(
+            context, 4, Intent(context, NotificationDismissReceiver::class.java), flags
+        )
 
-        val notification = Notification.Builder(context, CHANNEL_ID)
+        val tapTurnsOff = SensorState.tapTurnsOff(context)
+        val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tile_on)
             .setContentTitle(context.getString(R.string.notif_title))
-            .setContentText(context.getString(R.string.notif_text))
-            .setContentIntent(open)
-            .addAction(
-                Notification.Action.Builder(
-                    Icon.createWithResource(context, R.drawable.ic_tile_off),
-                    context.getString(R.string.notif_action),
-                    turnOn
-                ).build()
+            .setContentText(
+                context.getString(if (tapTurnsOff) R.string.notif_text_tap_off else R.string.notif_text_open)
             )
+            .setContentIntent(if (tapTurnsOff) turnOff else open)
+            .setDeleteIntent(dismissed)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setCategory(Notification.CATEGORY_STATUS)
-            .build()
 
-        nm.notify(NOTIFICATION_ID, notification)
+        if (!tapTurnsOff) {
+            // Tapping opens the app, so keep a one-tap way to turn Sensor Switch off
+            builder.addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(context, R.drawable.ic_tile_off),
+                    context.getString(R.string.notif_action),
+                    turnOff
+                ).build()
+            )
+        }
+
+        nm.notify(NOTIFICATION_ID, builder.build())
     }
 }

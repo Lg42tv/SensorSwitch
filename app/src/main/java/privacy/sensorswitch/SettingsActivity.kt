@@ -24,9 +24,10 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 
-/** Settings screen: mode (light, dark...), color palette and the About page. */
+/** Settings screen: notification tap, mode (light, dark...), color palette and the About page. */
 class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,6 +39,7 @@ class SettingsActivity : AppCompatActivity() {
         val back = findViewById<ImageView>(R.id.backButton)
         back.setImageResource(R.drawable.ic_back)
         back.setOnClickListener { finish() }
+        findViewById<ImageView>(R.id.notifIcon).setImageResource(R.drawable.ic_notifications)
         findViewById<ImageView>(R.id.modeIcon).setImageResource(R.drawable.ic_dark_mode)
         findViewById<ImageView>(R.id.themeIcon).setImageResource(R.drawable.ic_palette)
         findViewById<ImageView>(R.id.aboutIcon).setImageResource(R.drawable.ic_info)
@@ -46,8 +48,20 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(android.content.Intent(this, AboutActivity::class.java))
         }
 
+        setupNotificationSwitch()
         setupModeDropdown()
         setupPalettes()
+    }
+
+    // ----- Notification: tap turns Sensor Switch off (default) or opens the app -----
+    private fun setupNotificationSwitch() {
+        val tapSwitch = findViewById<MaterialSwitch>(R.id.notifTapSwitch)
+        tapSwitch.isChecked = SensorState.tapTurnsOff(this)
+        tapSwitch.setOnCheckedChangeListener { _, checked ->
+            SensorState.setTapTurnsOff(this, checked)
+            // Rebuild the notification now if it is showing, so it uses the new tap action
+            if (SensorState.isOff(this)) SensorNotifier.update(this, true)
+        }
     }
 
     // ----- Mode dropdown (system, light, dark, high contrast dark) -----
@@ -65,6 +79,7 @@ class SettingsActivity : AppCompatActivity() {
         dropdown.setOnItemClickListener { _, _, position, _ ->
             if (position != ThemeHelper.get(this)) {
                 ThemeHelper.set(this, position)
+                SensorWidgetProvider.updateAll(applicationContext, null)
                 recreate()
             }
         }
@@ -94,6 +109,7 @@ class SettingsActivity : AppCompatActivity() {
             swatch.setOnClickListener {
                 if (palette != ThemeHelper.getPalette(this)) {
                     ThemeHelper.setPalette(this, palette)
+                    SensorWidgetProvider.updateAll(applicationContext, null)
                     recreate()
                 }
             }
