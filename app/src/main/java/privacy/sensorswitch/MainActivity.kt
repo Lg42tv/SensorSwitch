@@ -152,7 +152,7 @@ class MainActivity : AppCompatActivity() {
         sbm.requestAddTileService(
             ComponentName(this, SensorTileService::class.java),
             getString(R.string.tile_label),
-            Icon.createWithResource(this, R.drawable.ic_sensors),
+            Icon.createWithResource(this, R.drawable.ic_tile_off),
             mainExecutor
         ) { }
     }
