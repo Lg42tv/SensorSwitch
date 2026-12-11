@@ -19,12 +19,24 @@
 package privacy.sensorswitch
 
 import android.content.Context
+import android.content.SharedPreferences
 
 /** The last known sensor state and the notification option, kept in SharedPreferences. */
 object SensorState {
     private const val PREFS = "settings"
-    private const val KEY_OFF = "sensors_off"
+    const val KEY_OFF = "sensors_off"
     private const val KEY_TAP_TURNS_OFF = "notification_tap_turns_off"
+
+    /** Lets a screen react when the state changes from somewhere else (notification, widget, tile). */
+    fun addListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun removeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .unregisterOnSharedPreferenceChangeListener(listener)
+    }
 
     /** True when Sensor Switch is on, which means sensors are turned off. */
     fun isOff(context: Context): Boolean =

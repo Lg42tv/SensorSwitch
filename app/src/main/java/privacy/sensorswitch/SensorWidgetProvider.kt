@@ -24,6 +24,7 @@ import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.widget.RemoteViews
 import android.widget.Toast
 import kotlinx.coroutines.CoroutineScope
@@ -100,9 +101,8 @@ class SensorWidgetProvider : AppWidgetProvider() {
             val active = off ?: SensorState.isOff(context)
             val ready = ShizukuClient.status() == ShizukuClient.Status.READY
             val colors = WidgetColors.resolve(context)
-            // Same look as the toggle in the app: primary when on, a neutral surface when off
-            val background = if (active) colors.primary else colors.container
-            val foreground = if (active) colors.onPrimary else colors.onContainer
+            // Only the background follows the palette. The icon always stays white.
+            val background = if (active) colors.active else colors.inactive
             for (id in ids) {
                 val views = RemoteViews(context.packageName, R.layout.widget_sensor)
                 views.setImageViewResource(
@@ -110,7 +110,7 @@ class SensorWidgetProvider : AppWidgetProvider() {
                     if (active) R.drawable.ic_tile_on else R.drawable.ic_tile_off
                 )
                 views.setInt(R.id.widget_bg, "setColorFilter", background)
-                views.setInt(R.id.widget_icon, "setColorFilter", foreground)
+                views.setInt(R.id.widget_icon, "setColorFilter", Color.WHITE)
                 views.setOnClickPendingIntent(R.id.widget_root, clickIntent(context, ready))
                 manager.updateAppWidget(id, views)
             }

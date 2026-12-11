@@ -20,6 +20,7 @@ package privacy.sensorswitch
 
 import android.Manifest
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -46,6 +47,13 @@ class MainActivity : AppCompatActivity() {
         Shizuku.OnRequestPermissionResultListener { _, _ -> runOnUiThread { refresh() } }
     private val binderReceived = Shizuku.OnBinderReceivedListener { runOnUiThread { refresh() } }
     private val binderDead = Shizuku.OnBinderDeadListener { runOnUiThread { refresh() } }
+
+    // The state can also change from the notification, the widget or the tile while this screen is open
+    private val stateListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == SensorState.KEY_OFF) {
+            runOnUiThread { showState(SensorState.isOff(this)) }
+        }
+    }
 
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -78,6 +86,16 @@ class MainActivity : AppCompatActivity() {
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        SensorState.addListener(this, stateListener)
+    }
+
+    override fun onStop() {
+        SensorState.removeListener(this, stateListener)
+        super.onStop()
     }
 
     override fun onResume() {

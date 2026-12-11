@@ -19,17 +19,15 @@
 package privacy.sensorswitch
 
 import android.content.Context
-import android.graphics.Color
 import android.view.ContextThemeWrapper
 import com.google.android.material.color.MaterialColors
 
-/** The Material 3 colors of the app's current mode and palette, for the home screen widget. */
-internal class WidgetColors(
-    val container: Int,
-    val onContainer: Int,
-    val primary: Int,
-    val onPrimary: Int
-) {
+/**
+ * Background colors for the home screen widget, taken from the app's current mode and palette.
+ * Both are dark enough for the white icon: the on color is the palette's primary (its container
+ * in dark mode) and the off color is a dark neutral surface tinted by the palette.
+ */
+internal class WidgetColors(val active: Int, val inactive: Int) {
     companion object {
         fun resolve(context: Context): WidgetColors {
             val night = ThemeHelper.isNight(context)
@@ -39,14 +37,23 @@ internal class WidgetColors(
             ThemeHelper.applyOverlays(context, themed.theme)
 
             fun color(attr: Int, fallback: Int) = MaterialColors.getColor(themed, attr, fallback)
-            return WidgetColors(
-                container = color(
-                    com.google.android.material.R.attr.colorSurfaceContainerHighest, 0xFF3C4046.toInt()
-                ),
-                onContainer = color(com.google.android.material.R.attr.colorOnSurface, Color.WHITE),
-                primary = color(com.google.android.material.R.attr.colorPrimary, 0xFF8CBEFF.toInt()),
-                onPrimary = color(com.google.android.material.R.attr.colorOnPrimary, Color.BLACK)
-            )
+            return if (night) {
+                WidgetColors(
+                    active = color(
+                        com.google.android.material.R.attr.colorPrimaryContainer, 0xFF3D5F90.toInt()
+                    ),
+                    inactive = color(
+                        com.google.android.material.R.attr.colorSurfaceContainerHighest, 0xFF3C4046.toInt()
+                    )
+                )
+            } else {
+                WidgetColors(
+                    active = color(com.google.android.material.R.attr.colorPrimary, 0xFF3D5F90.toInt()),
+                    inactive = color(
+                        com.google.android.material.R.attr.colorSurfaceInverse, 0xFF3C4046.toInt()
+                    )
+                )
+            }
         }
     }
 }
