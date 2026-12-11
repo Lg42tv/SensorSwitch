@@ -1,0 +1,104 @@
+/*
+ * Sensor Switch - Quick Settings tile to turn system sensors off/on via Shizuku.
+ * Copyright (C) 2026 Sensor Switch contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package privacy.sensorswitch
+
+import android.os.Bundle
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
+
+/** Settings screen: mode (light, dark...), color palette and the About page. */
+class SettingsActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_settings)
+        SystemBars.apply(this)
+
+        val back = findViewById<ImageView>(R.id.backButton)
+        back.setImageResource(R.drawable.ic_back)
+        back.setOnClickListener { finish() }
+        findViewById<ImageView>(R.id.modeIcon).setImageResource(R.drawable.ic_dark_mode)
+        findViewById<ImageView>(R.id.themeIcon).setImageResource(R.drawable.ic_palette)
+        findViewById<ImageView>(R.id.aboutIcon).setImageResource(R.drawable.ic_info)
+        findViewById<ImageView>(R.id.aboutChevron).setImageResource(R.drawable.ic_chevron_right)
+        findViewById<View>(R.id.aboutRow).setOnClickListener {
+            startActivity(android.content.Intent(this, AboutActivity::class.java))
+        }
+
+        setupModeDropdown()
+        setupPalettes()
+    }
+
+    // ----- Mode dropdown (system, light, dark, high contrast dark) -----
+    private fun setupModeDropdown() {
+        val dropdown = findViewById<MaterialAutoCompleteTextView>(R.id.themeDropdown)
+        // The order matches the ThemeHelper values: system, light, dark, high contrast dark
+        val items = listOf(
+            getString(R.string.theme_system),
+            getString(R.string.theme_light),
+            getString(R.string.theme_dark),
+            getString(R.string.theme_high_contrast)
+        )
+        dropdown.setAdapter(DropdownAdapter(this, items))
+        dropdown.setText(items[ThemeHelper.get(this)], false)
+        dropdown.setOnItemClickListener { _, _, position, _ ->
+            if (position != ThemeHelper.get(this)) {
+                ThemeHelper.set(this, position)
+                recreate()
+            }
+        }
+    }
+
+    // ----- Color palettes: a row of round previews -----
+    private fun setupPalettes() {
+        val container = findViewById<LinearLayout>(R.id.paletteContainer)
+        val nameView = findViewById<TextView>(R.id.paletteName)
+        val night = ThemeHelper.isNight(this)
+        val selected = ThemeHelper.getPalette(this)
+        val density = resources.displayMetrics.density
+        val size = Math.round(56 * density)
+        val margin = Math.round(12 * density)
+        for (palette in 0..PaletteData.NAMES.size) {
+            if (palette == ThemeHelper.PALETTE_DYNAMIC && !ThemeHelper.isDynamicAvailable()) {
+                continue // dynamic color needs Android 12
+            }
+            val name = getString(ThemeHelper.paletteName(palette))
+            val swatch = PaletteSwatchView(
+                this, ThemeHelper.swatch(this, palette, night), palette == selected
+            )
+            val params = LinearLayout.LayoutParams(size, size)
+            params.marginEnd = margin
+            swatch.layoutParams = params
+            swatch.contentDescription = name
+            swatch.setOnClickListener {
+                if (palette != ThemeHelper.getPalette(this)) {
+                    ThemeHelper.setPalette(this, palette)
+                    recreate()
+                }
+            }
+            container.addView(swatch)
+        }
+        nameView.setText(ThemeHelper.paletteName(selected))
+    }
+}

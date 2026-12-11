@@ -19,85 +19,57 @@
 package privacy.sensorswitch
 
 import android.Manifest
-import android.app.StatusBarManager
-import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
-    private lateinit var actionButton: Button
-    private lateinit var sensorSwitch: MaterialSwitch
-    private lateinit var tileButton: Button
-    private var updating = false
-
-    private val notificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private lateinit var toggle: MaterialButton
+    private lateinit var setupButton: MaterialButton
+    private var appliedTheme = 0
+    private var syncing = false
 
     private val permissionListener =
         Shizuku.OnRequestPermissionResultListener { _, _ -> runOnUiThread { refresh() } }
     private val binderReceived = Shizuku.OnBinderReceivedListener { runOnUiThread { refresh() } }
     private val binderDead = Shizuku.OnBinderDeadListener { runOnUiThread { refresh() } }
 
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeHelper.apply(this)
+        appliedTheme = ThemeHelper.signature(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        statusText = findViewById(R.id.status)
-        actionButton = findViewById(R.id.action_button)
-        sensorSwitch = findViewById(R.id.sensor_switch)
-        tileButton = findViewById(R.id.tile_button)
+        statusText = findViewById(R.id.title)
+        toggle = findViewById(R.id.sensorToggle)
+        setupButton = findViewById(R.id.setupButton)
 
         Shizuku.addBinderReceivedListenerSticky(binderReceived)
         Shizuku.addBinderDeadListener(binderDead)
         Shizuku.addRequestPermissionResultListener(permissionListener)
 
-        actionButton.setOnClickListener {
-            when (ShizukuClient.status()) {
-                ShizukuClient.Status.NEED_PERMISSION ->
-                    Shizuku.requestPermission(ShizukuClient.PERMISSION_REQUEST_CODE)
-                ShizukuClient.Status.NOT_RUNNING -> {
-                    val intent = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
-                    if (intent != null) startActivity(intent)
-                    else Toast.makeText(this, R.string.shizuku_not_installed, Toast.LENGTH_LONG).show()
-                }
-                ShizukuClient.Status.READY -> Unit
-            }
-        }
+        setupSettingsButton()
+        setupAddButtons()
 
-        sensorSwitch.setOnCheckedChangeListener { _, checked ->
-            if (updating) return@setOnCheckedChangeListener
-            lifecycleScope.launch {
-                try {
-                    val off = ShizukuClient.setSensorsOff(this@MainActivity, checked)
-                    setSwitch(off)
-                    SensorWidgetProvider.updateAll(applicationContext, off)
-                    if (off != checked) {
-                        val details = ShizukuClient.lastError(this@MainActivity)
-                        Toast.makeText(
-                            this@MainActivity,
-                            getString(R.string.toggle_failed, details),
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                } catch (t: Throwable) {
-                    Toast.makeText(this@MainActivity, R.string.tile_error, Toast.LENGTH_SHORT).show()
-                    refresh()
-                }
-            }
+        setupButton.setOnClickListener { handleSetup() }
+        toggle.addOnCheckedChangeListener { _, checked ->
+            if (!syncing) onToggle(checked)
         }
 
         // Needed on Android 13+ to show the status bar icon while sensors are off.
@@ -106,15 +78,14 @@ class MainActivity : AppCompatActivity() {
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-
-        if (Build.VERSION.SDK_INT >= 33) {
-            tileButton.visibility = View.VISIBLE
-            tileButton.setOnClickListener { requestAddTile() }
-        }
     }
 
     override fun onResume() {
         super.onResume()
+        if (ThemeHelper.signature(this) != appliedTheme) {
+            recreate()
+            return
+        }
         refresh()
     }
 
@@ -125,55 +96,96 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    // ----- The toggle: On = sensors are turned off -----
+    private fun onToggle(checked: Boolean) {
+        when (ShizukuClient.status()) {
+            ShizukuClient.Status.READY -> Unit
+            else -> {
+                // Not set up yet: put the toggle back and help with the setup
+                setToggle(!checked)
+                handleSetup()
+                return
+            }
+        }
+        lifecycleScope.launch {
+            try {
+                val off = ShizukuClient.setSensorsOff(this@MainActivity, checked)
+                showState(off)
+                SensorWidgetProvider.updateAll(applicationContext, off)
+                if (off != checked) {
+                    val details = ShizukuClient.lastError(this@MainActivity)
+                    Toast.makeText(
+                        this@MainActivity, getString(R.string.toggle_failed, details), Toast.LENGTH_LONG
+                    ).show()
+                }
+            } catch (t: Throwable) {
+                Toast.makeText(this@MainActivity, R.string.tile_error, Toast.LENGTH_SHORT).show()
+                refresh()
+            }
+        }
+    }
+
+    /** Shows the real state without triggering the toggle's listener. */
+    private fun setToggle(checked: Boolean) {
+        syncing = true
+        toggle.isChecked = checked
+        syncing = false
+        toggle.setText(if (checked) R.string.state_on else R.string.state_off)
+    }
+
+    private fun showState(off: Boolean) {
+        setToggle(off)
+        statusText.setText(if (off) R.string.sensors_are_off else R.string.sensors_are_on)
+        setupButton.visibility = View.GONE
+    }
+
     private fun refresh() {
         when (ShizukuClient.status()) {
-            ShizukuClient.Status.NOT_RUNNING -> {
-                statusText.setText(R.string.status_not_running)
-                actionButton.setText(R.string.open_shizuku)
-                actionButton.visibility = View.VISIBLE
-                sensorSwitch.isEnabled = false
-            }
-            ShizukuClient.Status.NEED_PERMISSION -> {
-                statusText.setText(R.string.status_need_permission)
-                actionButton.setText(R.string.grant_permission)
-                actionButton.visibility = View.VISIBLE
-                sensorSwitch.isEnabled = false
-            }
-            ShizukuClient.Status.READY -> {
-                statusText.setText(R.string.status_ready)
-                actionButton.visibility = View.GONE
-                sensorSwitch.isEnabled = true
-                lifecycleScope.launch {
-                    try {
-                        val off = ShizukuClient.isSensorsOff(this@MainActivity)
-                        setSwitch(off)
-                        SensorWidgetProvider.updateAll(applicationContext, off)
-                    } catch (t: Throwable) {
-                        statusText.setText(R.string.tile_error)
-                    }
+            ShizukuClient.Status.NOT_RUNNING -> showSetup(R.string.status_not_running, R.string.open_shizuku)
+            ShizukuClient.Status.NEED_PERMISSION ->
+                showSetup(R.string.status_need_permission, R.string.grant_permission)
+            ShizukuClient.Status.READY -> lifecycleScope.launch {
+                try {
+                    val off = ShizukuClient.isSensorsOff(this@MainActivity)
+                    showState(off)
+                    SensorWidgetProvider.updateAll(applicationContext, off)
+                } catch (t: Throwable) {
+                    statusText.setText(R.string.tile_error)
                 }
             }
         }
     }
 
-    private fun setSwitch(checked: Boolean) {
-        updating = true
-        sensorSwitch.isChecked = checked
-        updating = false
+    private fun showSetup(messageRes: Int, buttonRes: Int) {
+        setToggle(false)
+        statusText.setText(messageRes)
+        setupButton.setText(buttonRes)
+        setupButton.visibility = View.VISIBLE
     }
 
-    private fun requestAddTile() {
-        if (Build.VERSION.SDK_INT < 33) return
-        val sbm = getSystemService(StatusBarManager::class.java)
-        sbm.requestAddTileService(
-            ComponentName(this, SensorTileService::class.java),
-            getString(R.string.tile_label),
-            Icon.createWithResource(this, R.drawable.ic_tile_off),
-            mainExecutor
-        ) { result ->
-            if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
-                Toast.makeText(this, R.string.tile_already_added, Toast.LENGTH_SHORT).show()
+    private fun handleSetup() {
+        when (ShizukuClient.status()) {
+            ShizukuClient.Status.NEED_PERMISSION ->
+                Shizuku.requestPermission(ShizukuClient.PERMISSION_REQUEST_CODE)
+            ShizukuClient.Status.NOT_RUNNING -> {
+                val intent = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+                if (intent != null) startActivity(intent)
+                else Toast.makeText(this, R.string.shizuku_not_installed, Toast.LENGTH_LONG).show()
             }
+            ShizukuClient.Status.READY -> Unit
         }
+    }
+
+    // ----- Settings gear (top right) -----
+    private fun setupSettingsButton() {
+        val gear = findViewById<ImageView>(R.id.settingsButton)
+        gear.setImageResource(R.drawable.ic_settings)
+        gear.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+    }
+
+    // ----- Add tile / widget buttons -----
+    private fun setupAddButtons() {
+        findViewById<View>(R.id.addTileButton).setOnClickListener { PinHelper.requestAddTile(this) }
+        findViewById<View>(R.id.addWidgetButton).setOnClickListener { PinHelper.requestPinWidget(this) }
     }
 }

@@ -1,24 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sensor Switch</string>
-    <string name="tile_label">Sensor Switch</string>
-    <string name="tile_setup">Setup needed</string>
-    <string name="tile_error">Error</string>
-    <string name="switch_label">Sensors off</string>
+    <string name="ok">OK</string>
+
+    <!-- Main screen -->
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="sensors_are_off">Sensors are off</string>
+    <string name="sensors_are_on">Sensors are on</string>
     <string name="status_not_running">Shizuku is not running. Start Shizuku, then come back.</string>
     <string name="status_need_permission">Shizuku permission is required.</string>
-    <string name="status_ready">Shizuku connected.</string>
     <string name="open_shizuku">Open Shizuku</string>
     <string name="grant_permission">Grant permission</string>
     <string name="shizuku_not_installed">Shizuku is not installed.</string>
-    <string name="add_tile">Add Quick Settings tile</string>
-    <string name="hint">Add the \"Sensors Off\" tile to your Quick Settings panel to toggle sensors from anywhere. While sensors are off, apps cannot read sensor data (same effect as the Developer options tile).</string>
     <string name="toggle_failed">Could not change sensors: %1$s</string>
+
+    <!-- Tile -->
+    <string name="tile_label">Sensor Switch</string>
+    <string name="tile_on">On</string>
+    <string name="tile_off">Off</string>
+    <string name="tile_setup">Setup needed</string>
+    <string name="tile_error">Error</string>
+
+    <!-- Add tile / widget -->
+    <string name="add_tile">Add Quick Settings tile</string>
+    <string name="add_widget">Add home screen widget</string>
+    <string name="add_tile_added">Tile added to Quick Settings</string>
+    <string name="add_tile_already">The tile is already in Quick Settings</string>
+    <string name="add_tile_manual_title">Add the Quick Settings tile</string>
+    <string name="add_tile_manual">Swipe down twice to open Quick Settings, tap the edit (pencil) button, then drag the \"Sensor Switch\" tile into your active tiles.</string>
+    <string name="add_widget_manual_title">Add the widget</string>
+    <string name="add_widget_manual">Touch and hold an empty spot on your home screen, tap Widgets, then find \"Sensor Switch\" and drag it onto the screen.</string>
+
+    <!-- Widget -->
     <string name="widget_description">Tap to turn sensors off or on</string>
     <string name="widget_setup">Open Sensor Switch to set up Shizuku</string>
-    <string name="tile_already_added">The tile is already added</string>
+
+    <!-- Status bar notification -->
     <string name="notif_channel">Sensors off status</string>
     <string name="notif_title">Sensors are off</string>
     <string name="notif_text">Tap to open Sensor Switch</string>
     <string name="notif_action">Turn sensors on</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="theme">Mode</string>
+    <string name="color_palette">Color palette</string>
+    <string name="palette_dynamic">Dynamic (wallpaper)</string>
+    <string name="palette_red">Red</string>
+    <string name="palette_orange">Orange</string>
+    <string name="palette_yellow">Yellow</string>
+    <string name="palette_lime">Lime</string>
+    <string name="palette_green">Green</string>
+    <string name="palette_teal">Teal</string>
+    <string name="palette_cyan">Cyan</string>
+    <string name="palette_blue">Blue</string>
+    <string name="palette_indigo">Indigo</string>
+    <string name="palette_purple">Purple</string>
+    <string name="palette_pink">Pink</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_high_contrast">High contrast dark</string>
+
+    <!-- About, licenses and credits -->
+    <string name="about_title">About</string>
+    <string name="about_tagline">Turn your sensors off and on from a button, a tile or a widget.</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_source">Source code</string>
+    <string name="about_report">Report a problem</string>
+    <string name="about_licenses">Open-source licenses</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_footer">Free software under the GNU GPL, version 3. It comes with no warranty.</string>
+    <string name="about_no_browser">No app found to open this link.</string>
+    <string name="license_app_type">GNU General Public License, version 3</string>
+    <string name="license_app_intro">Sensor Switch is free software. Source code: %s</string>
+    <string name="license_libs_name">Material Components and AndroidX libraries</string>
+    <string name="license_apache2_type">Apache License 2.0</string>
+    <string name="license_libs_intro">Material Components for Android and the AndroidX libraries it uses are licensed under the Apache License 2.0.</string>
+    <string name="credit_app">by Lg42tv</string>
+    <string name="credit_satfix">Lg42tv. The look of this app, its themes and its settings come from Satfix.</string>
+    <string name="credit_shizuku">RikkaApps. Gives Sensor Switch the access it needs to change the sensor setting.</string>
+    <string name="credit_material">Google, Apache-2.0. Used for the buttons, cards and dialogs.</string>
 </resources>

@@ -85,7 +85,13 @@ class SensorTileService : TileService() {
             this,
             if (state == Tile.STATE_ACTIVE) R.drawable.ic_tile_on else R.drawable.ic_tile_off
         )
-        if (Build.VERSION.SDK_INT >= 29) tile.subtitle = subtitle
+        if (Build.VERSION.SDK_INT >= 29) {
+            tile.subtitle = subtitle ?: when (state) {
+                Tile.STATE_ACTIVE -> getString(R.string.tile_on)
+                Tile.STATE_INACTIVE -> getString(R.string.tile_off)
+                else -> null
+            }
+        }
         tile.updateTile()
     }
 

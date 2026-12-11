@@ -24,6 +24,16 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false" />
+        <activity
+            android:name=".InfoPageActivity"
+            android:exported="false" />
+
         <service
             android:name=".SensorTileService"
             android:exported="true"
