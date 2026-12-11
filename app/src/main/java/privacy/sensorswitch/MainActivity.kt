@@ -18,8 +18,10 @@
 
 package privacy.sensorswitch
 
+import android.Manifest
 import android.app.StatusBarManager
 import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
@@ -27,6 +29,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -40,6 +43,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sensorSwitch: MaterialSwitch
     private lateinit var tileButton: Button
     private var updating = false
+
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     private val permissionListener =
         Shizuku.OnRequestPermissionResultListener { _, _ -> runOnUiThread { refresh() } }
@@ -78,6 +84,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val off = ShizukuClient.setSensorsOff(this@MainActivity, checked)
                     setSwitch(off)
+                    SensorWidgetProvider.updateAll(applicationContext, off)
                     if (off != checked) {
                         val details = ShizukuClient.lastError(this@MainActivity)
                         Toast.makeText(
@@ -91,6 +98,13 @@ class MainActivity : AppCompatActivity() {
                     refresh()
                 }
             }
+        }
+
+        // Needed on Android 13+ to show the status bar icon while sensors are off.
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
         if (Build.VERSION.SDK_INT >= 33) {
@@ -131,7 +145,9 @@ class MainActivity : AppCompatActivity() {
                 sensorSwitch.isEnabled = true
                 lifecycleScope.launch {
                     try {
-                        setSwitch(ShizukuClient.isSensorsOff(this@MainActivity))
+                        val off = ShizukuClient.isSensorsOff(this@MainActivity)
+                        setSwitch(off)
+                        SensorWidgetProvider.updateAll(applicationContext, off)
                     } catch (t: Throwable) {
                         statusText.setText(R.string.tile_error)
                     }
@@ -154,6 +170,10 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.tile_label),
             Icon.createWithResource(this, R.drawable.ic_tile_off),
             mainExecutor
-        ) { }
+        ) { result ->
+            if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
+                Toast.makeText(this, R.string.tile_already_added, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 }

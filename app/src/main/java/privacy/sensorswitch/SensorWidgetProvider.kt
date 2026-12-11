@@ -1,0 +1,138 @@
+/*
+ * Sensor Switch - Quick Settings tile to turn system sensors off/on via Shizuku.
+ * Copyright (C) 2026 Sensor Switch contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package privacy.sensorswitch
+
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.app.PendingIntent
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.widget.RemoteViews
+import android.widget.Toast
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import rikka.shizuku.Shizuku
+
+/** Home screen widget that mirrors the Quick Settings tile. 1x1 by default, resizable. */
+class SensorWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        // Draw something right away, then fill in the real state.
+        render(context, manager, ids, null)
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+            try {
+                awaitBinder()
+                val off = if (ShizukuClient.status() == ShizukuClient.Status.READY) {
+                    ShizukuClient.isSensorsOff(context.applicationContext)
+                } else null
+                render(context, manager, ids, off)
+                SensorNotifier.update(context, off)
+            } catch (t: Throwable) {
+                render(context, manager, ids, null)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_TOGGLE) toggle(context.applicationContext)
+    }
+
+    private fun toggle(context: Context) {
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+            try {
+                awaitBinder()
+                if (ShizukuClient.status() != ShizukuClient.Status.READY) {
+                    Toast.makeText(context, R.string.widget_setup, Toast.LENGTH_LONG).show()
+                    updateAll(context, null)
+                    return@launch
+                }
+                val currentlyOff = ShizukuClient.isSensorsOff(context)
+                val nowOff = ShizukuClient.setSensorsOff(context, !currentlyOff)
+                updateAll(context, nowOff)
+            } catch (t: Throwable) {
+                Toast.makeText(context, R.string.tile_error, Toast.LENGTH_SHORT).show()
+                updateAll(context, null)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    companion object {
+        const val ACTION_TOGGLE = "privacy.sensorswitch.action.TOGGLE_SENSORS"
+
+        /** Re-draws every placed widget. [off] = true when sensors are off, null if unknown. */
+        fun updateAll(context: Context, off: Boolean?) {
+            SensorNotifier.update(context, off)
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, SensorWidgetProvider::class.java))
+            if (ids.isNotEmpty()) render(context, manager, ids, off)
+        }
+
+        private fun render(context: Context, manager: AppWidgetManager, ids: IntArray, off: Boolean?) {
+            val active = off == true
+            val ready = ShizukuClient.status() == ShizukuClient.Status.READY
+            for (id in ids) {
+                val views = RemoteViews(context.packageName, R.layout.widget_sensor)
+                views.setImageViewResource(
+                    R.id.widget_icon,
+                    if (active) R.drawable.ic_tile_on else R.drawable.ic_tile_off
+                )
+                views.setInt(R.id.widget_icon, "setColorFilter", if (active) Color.BLACK else Color.WHITE)
+                views.setInt(
+                    R.id.widget_root,
+                    "setBackgroundResource",
+                    if (active) R.drawable.widget_bg_on else R.drawable.widget_bg_off
+                )
+                views.setOnClickPendingIntent(R.id.widget_root, clickIntent(context, ready))
+                manager.updateAppWidget(id, views)
+            }
+        }
+
+        private fun clickIntent(context: Context, ready: Boolean): PendingIntent {
+            val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            return if (ready) {
+                val intent = Intent(context, SensorWidgetProvider::class.java).setAction(ACTION_TOGGLE)
+                PendingIntent.getBroadcast(context, 0, intent, flags)
+            } else {
+                val intent = Intent(context, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                PendingIntent.getActivity(context, 1, intent, flags)
+            }
+        }
+
+        /** After a cold start, Shizuku's binder can take a moment to arrive. */
+        private suspend fun awaitBinder() {
+            withTimeoutOrNull(2_000) {
+                while (!Shizuku.pingBinder()) delay(100)
+            }
+        }
+    }
+}

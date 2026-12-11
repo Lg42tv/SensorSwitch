@@ -53,6 +53,7 @@ class SensorTileService : TileService() {
                 val currentlyOff = ShizukuClient.isSensorsOff(applicationContext)
                 val nowOff = ShizukuClient.setSensorsOff(applicationContext, !currentlyOff)
                 render(if (nowOff) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE, null)
+                SensorWidgetProvider.updateAll(applicationContext, nowOff)
             } catch (t: Throwable) {
                 render(Tile.STATE_UNAVAILABLE, getString(R.string.tile_error))
             }
@@ -69,6 +70,7 @@ class SensorTileService : TileService() {
             try {
                 val off = ShizukuClient.isSensorsOff(applicationContext)
                 render(if (off) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE, null)
+                SensorWidgetProvider.updateAll(applicationContext, off)
             } catch (t: Throwable) {
                 render(Tile.STATE_UNAVAILABLE, getString(R.string.tile_error))
             }

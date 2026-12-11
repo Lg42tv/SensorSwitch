@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sensor Switch</string>
-    <string name="tile_label">Sensors Off</string>
+    <string name="tile_label">Sensor Switch</string>
     <string name="tile_setup">Setup needed</string>
     <string name="tile_error">Error</string>
     <string name="switch_label">Sensors off</string>
@@ -14,4 +14,11 @@
     <string name="add_tile">Add Quick Settings tile</string>
     <string name="hint">Add the \"Sensors Off\" tile to your Quick Settings panel to toggle sensors from anywhere. While sensors are off, apps cannot read sensor data (same effect as the Developer options tile).</string>
     <string name="toggle_failed">Could not change sensors: %1$s</string>
+    <string name="widget_description">Tap to turn sensors off or on</string>
+    <string name="widget_setup">Open Sensor Switch to set up Shizuku</string>
+    <string name="tile_already_added">The tile is already added</string>
+    <string name="notif_channel">Sensors off status</string>
+    <string name="notif_title">Sensors are off</string>
+    <string name="notif_text">Tap to open Sensor Switch</string>
+    <string name="notif_action">Turn sensors on</string>
 </resources>
