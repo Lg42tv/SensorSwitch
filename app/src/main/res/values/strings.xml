@@ -65,7 +65,7 @@
 
     <!-- About, licenses and credits -->
     <string name="about_title">About</string>
-    <string name="about_tagline">Turn your sensors off and on from a button, a tile or a widget.</string>
+    <string name="about_tagline">Block the camera, microphone and sensors with one tap.</string>
     <string name="about_version">Version %s</string>
     <string name="about_source">Source code</string>
     <string name="about_report">Report a problem</string>
@@ -81,4 +81,9 @@
     <string name="credit_app">by Lg42tv</string>
     <string name="credit_shizuku">RikkaApps, Apache-2.0. Gives Sensor Switch the access it needs to change the sensor setting.</string>
     <string name="credit_material">Google, Apache-2.0. Used for the buttons, cards and dialogs.</string>
+
+    <!-- First-run warning -->
+    <string name="warning_title">Before you start</string>
+    <string name="warning_message">Sensor Switch blocks the camera, the microphone and all other sensors for every app while it is on. Apps cannot use the camera, and they record silence from the microphone. Phone calls can still use the microphone.\n\nThese may also stop working until you turn it off again:\n\n\u2022 Auto-rotate and motion controls\n\u2022 Step counting and fitness tracking\n\u2022 The compass and map direction\n\u2022 The proximity sensor during calls, so the screen may stay on against your face\n\nIt needs Shizuku to run. Turn Sensor Switch off to get everything back.</string>
+    <string name="warning_ok">Got it</string>
 </resources>

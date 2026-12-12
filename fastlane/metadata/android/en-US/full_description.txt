@@ -1,0 +1,15 @@
+Cuts off your camera, microphone and every other sensor with one tap.
+
+While Sensor Switch is on, apps can't use the camera, they record only silence from the microphone, and motion, orientation and light sensors stop reporting data. It is the same thing as "Sensors off" in Developer options, but one tap away.
+
+• Quick Settings tile
+• Home screen widget, resizable, shows On or Off
+• Status bar icon while Sensor Switch is on
+• Tap the notification to turn it off again
+• Material 3 design with light, dark and high contrast modes and color palettes
+
+Needs Shizuku to be installed and running.
+
+No ads, no tracking and no internet permission. Free software under the GPL-3.0.
+
+Works on Android 8.0 and newer.
