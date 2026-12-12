@@ -20,15 +20,24 @@ package privacy.sensorswitch
 
 import android.content.Context
 import android.view.ContextThemeWrapper
+import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
 
 /**
- * Background colors for the home screen widget, taken from the app's current mode and palette.
- * Both are dark enough for the white icon: the on color is the palette's primary (its container
- * in dark mode) and the off color is a dark neutral surface tinted by the palette.
+ * Background colors for the home screen widget.
+ *
+ * On: the palette's primary color (its container color in dark mode), so it follows the
+ * mode and palette chosen in Settings. Both are dark enough for the white icon.
+ * Off: the Satfix slate grey with a small touch of the palette color mixed in.
  */
 internal class WidgetColors(val active: Int, val inactive: Int) {
     companion object {
+        /** Slate grey for the off state. */
+        private const val GREY = 0xFF455A64.toInt()
+
+        /** How much of the palette color is mixed into the grey: 0 = pure grey, 1 = full palette. */
+        private const val PALETTE_TINT = 0.2f
+
         fun resolve(context: Context): WidgetColors {
             val night = ThemeHelper.isNight(context)
             val themed = ContextThemeWrapper(
@@ -36,24 +45,19 @@ internal class WidgetColors(val active: Int, val inactive: Int) {
             )
             ThemeHelper.applyOverlays(context, themed.theme)
 
-            fun color(attr: Int, fallback: Int) = MaterialColors.getColor(themed, attr, fallback)
-            return if (night) {
-                WidgetColors(
-                    active = color(
-                        com.google.android.material.R.attr.colorPrimaryContainer, 0xFF3D5F90.toInt()
-                    ),
-                    inactive = color(
-                        com.google.android.material.R.attr.colorSurfaceContainerHighest, 0xFF3C4046.toInt()
-                    )
+            val active = if (night) {
+                MaterialColors.getColor(
+                    themed, com.google.android.material.R.attr.colorPrimaryContainer, 0xFF3D5F90.toInt()
                 )
             } else {
-                WidgetColors(
-                    active = color(com.google.android.material.R.attr.colorPrimary, 0xFF3D5F90.toInt()),
-                    inactive = color(
-                        com.google.android.material.R.attr.colorSurfaceInverse, 0xFF3C4046.toInt()
-                    )
+                MaterialColors.getColor(
+                    themed, com.google.android.material.R.attr.colorPrimary, 0xFF3D5F90.toInt()
                 )
             }
+            return WidgetColors(
+                active = active,
+                inactive = ColorUtils.blendARGB(GREY, active, PALETTE_TINT)
+            )
         }
     }
 }
