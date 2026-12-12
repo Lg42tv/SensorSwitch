@@ -12,13 +12,30 @@
         android:importantForAccessibility="no"
         android:scaleType="fitXY" />
 
-    <ImageView
-        android:id="@+id/widget_icon"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:contentDescription="@string/tile_label"
-        android:padding="10dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_tile_off"
-        android:tint="#FFFFFFFF" />
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <ImageView
+            android:id="@+id/widget_icon"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/tile_label"
+            android:padding="4dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_tile_off"
+            android:tint="#FFFFFFFF" />
+
+        <TextView
+            android:id="@+id/widget_state"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tile_off"
+            android:textColor="#FFFFFFFF"
+            android:textSize="12sp" />
+    </LinearLayout>
 </FrameLayout>

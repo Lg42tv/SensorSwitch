@@ -80,7 +80,13 @@ class MainActivity : AppCompatActivity() {
             if (!syncing) onToggle(checked)
         }
 
-        // Needed on Android 13+ to show the status bar icon while sensors are off.
+        // A short note about what blocking sensors can affect, shown once. The notification
+        // permission is asked for after it, so the two prompts do not stack.
+        FirstRunWarning.showIfNeeded(this) { requestNotificationPermission() }
+    }
+
+    // Needed on Android 13+ to show the status bar icon while sensors are off.
+    private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {

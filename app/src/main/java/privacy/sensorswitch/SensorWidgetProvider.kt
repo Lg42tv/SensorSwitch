@@ -18,9 +18,9 @@
 
 package privacy.sensorswitch
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
-import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -113,7 +113,7 @@ class SensorWidgetProvider : AppWidgetProvider() {
             val active = off ?: SensorState.isOff(context)
             val ready = ShizukuClient.status() == ShizukuClient.Status.READY
             val colors = WidgetColors.resolve(context)
-            // Only the background follows the palette. The icon always stays white.
+            // Only the background follows the palette. The icon and text always stay white.
             val background = if (active) colors.active else colors.inactive
             for (id in ids) {
                 val views = RemoteViews(context.packageName, R.layout.widget_sensor)
@@ -123,6 +123,10 @@ class SensorWidgetProvider : AppWidgetProvider() {
                 )
                 views.setImageViewBitmap(R.id.widget_bg, backgroundBitmap(context, manager, id, background))
                 views.setInt(R.id.widget_icon, "setColorFilter", Color.WHITE)
+                views.setTextViewText(
+                    R.id.widget_state,
+                    context.getString(if (active) R.string.tile_on else R.string.tile_off)
+                )
                 views.setOnClickPendingIntent(R.id.widget_root, clickIntent(context, ready))
                 manager.updateAppWidget(id, views)
             }
