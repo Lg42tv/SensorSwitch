@@ -75,10 +75,10 @@
     <string name="about_no_browser">No app found to open this link.</string>
     <string name="license_app_type">GNU General Public License, version 3</string>
     <string name="license_app_intro">Sensor Switch is free software. Source code: %s</string>
-    <string name="license_libs_name">Material Components and AndroidX libraries</string>
+    <string name="license_libs_name">Shizuku, Material Components and AndroidX libraries</string>
     <string name="license_apache2_type">Apache License 2.0</string>
-    <string name="license_libs_intro">Material Components for Android and the AndroidX libraries it uses are licensed under the Apache License 2.0.</string>
+    <string name="license_libs_intro">Shizuku, Material Components for Android and the AndroidX libraries are licensed under the Apache License 2.0.</string>
     <string name="credit_app">by Lg42tv</string>
-    <string name="credit_shizuku">RikkaApps. Gives Sensor Switch the access it needs to change the sensor setting.</string>
+    <string name="credit_shizuku">RikkaApps, Apache-2.0. Gives Sensor Switch the access it needs to change the sensor setting.</string>
     <string name="credit_material">Google, Apache-2.0. Used for the buttons, cards and dialogs.</string>
 </resources>

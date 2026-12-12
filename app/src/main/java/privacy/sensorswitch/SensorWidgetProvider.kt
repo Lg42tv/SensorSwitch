@@ -147,7 +147,7 @@ class SensorWidgetProvider : AppWidgetProvider() {
 
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.color = color }
-            val radius = 24 * metrics.density
+            val radius = 16 * metrics.density
             Canvas(bitmap).drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), radius, radius, paint)
             return bitmap
         }
