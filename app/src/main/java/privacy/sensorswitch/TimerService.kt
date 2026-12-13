@@ -64,6 +64,11 @@ class TimerService : Service() {
         }
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        running = true
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -117,6 +122,7 @@ class TimerService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         handler.removeCallbacks(tick)
         releaseWakeLock()
         scope.cancel()
@@ -126,7 +132,11 @@ class TimerService : Service() {
         super.onDestroy()
     }
 
-    private companion object {
-        const val WAKE_LOCK_MAX_MS = 2 * 60 * 60_000L // timers up to 2 hours
+    companion object {
+        private const val WAKE_LOCK_MAX_MS = 2 * 60 * 60_000L // timers up to 2 hours
+
+        /** True while the service is alive in this process. A force stop makes it false. */
+        @Volatile
+        var running = false
     }
 }

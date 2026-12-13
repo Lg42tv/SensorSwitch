@@ -51,6 +51,18 @@
                 app:cornerRadius="28dp" />
         </LinearLayout>
 
+        <!-- Time left on the auto turn off timer: only shown while a timer runs -->
+        <TextView
+            android:id="@+id/timerRemaining"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16sp"
+            android:drawablePadding="8dp"
+            android:drawableStart="@drawable/ic_timer"
+            android:gravity="center_vertical"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:visibility="gone" />
+
         <!-- Shizuku setup: only shown while something is missing -->
         <TextView
             android:id="@+id/title"

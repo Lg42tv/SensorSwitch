@@ -44,10 +44,14 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var notifAccessSwitch: MaterialSwitch
     private var syncingNotifSwitch = false
 
+    // A time the user picked while notifications were off. It is saved once they are turned on.
+    private var pendingAutoOff = 0
+
     // Android 13+ shows its own permission prompt for notifications
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
             refreshNotificationSwitch()
+            applyPendingAutoOff()
             // Denied for good: Android will not ask again, so send the user to its settings
             if (!notificationsEnabled() && Build.VERSION.SDK_INT >= 33 &&
                 !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
@@ -131,6 +135,20 @@ class SettingsActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (::notifAccessSwitch.isInitialized) refreshNotificationSwitch() // may have changed in Android's settings
+        // Notifications turned off: the timer cannot be used, so it goes back to Never
+        if (AutoOff.resetIfNotificationsOff(this)) {
+            autoOffDropdown.setText(autoOffText(0), false)
+            Toast.makeText(this, R.string.timer_reset_toast, Toast.LENGTH_LONG).show()
+        }
+        applyPendingAutoOff()
+    }
+
+    private fun applyPendingAutoOff() {
+        if (pendingAutoOff > 0 && notificationsEnabled()) {
+            val minutes = pendingAutoOff
+            pendingAutoOff = 0
+            saveAutoOff(minutes)
+        }
     }
 
     /** The timer shows the time left in a notification. Suggest turning them on. */
@@ -139,7 +157,8 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle(R.string.notif_prompt_title)
             .setMessage(R.string.notif_prompt_message)
             .setPositiveButton(R.string.notif_prompt_yes) { _, _ -> requestNotifications() }
-            .setNegativeButton(R.string.notif_prompt_no, null)
+            .setNegativeButton(R.string.notif_prompt_no) { _, _ -> pendingAutoOff = 0 }
+            .setOnCancelListener { pendingAutoOff = 0 }
             .show()
     }
 
@@ -195,9 +214,16 @@ class SettingsActivity : AppCompatActivity() {
 
     /** Saves the time. It is used every time Sensor Switch is turned on, until it is changed. */
     private fun saveAutoOff(minutes: Int) {
+        if (minutes > 0 && !notificationsEnabled()) {
+            // The timer needs notifications. Remember the choice and ask to turn them on first.
+            pendingAutoOff = minutes
+            autoOffDropdown.setText(autoOffText(SensorState.autoOffMinutes(this)), false)
+            askTurnOnNotifications()
+            return
+        }
+        pendingAutoOff = 0
         SensorState.setAutoOffMinutes(this, minutes)
         autoOffDropdown.setText(autoOffText(minutes), false)
-        if (minutes > 0 && !notificationsEnabled()) askTurnOnNotifications()
         // If Sensor Switch is on right now, the new time starts from now (or stops for "never")
         if (SensorState.isOff(this)) {
             AutoOff.schedule(this)

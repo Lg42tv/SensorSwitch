@@ -25,6 +25,8 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -42,6 +44,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statusText: TextView
     private lateinit var toggle: MaterialButton
     private lateinit var setupButton: MaterialButton
+    private lateinit var timerText: TextView
+    private val timerHandler = Handler(Looper.getMainLooper())
     private var appliedTheme = 0
     private var syncing = false
 
@@ -69,6 +73,7 @@ class MainActivity : AppCompatActivity() {
         statusText = findViewById(R.id.title)
         toggle = findViewById(R.id.sensorToggle)
         setupButton = findViewById(R.id.setupButton)
+        timerText = findViewById(R.id.timerRemaining)
 
         Shizuku.addBinderReceivedListenerSticky(binderReceived)
         Shizuku.addBinderDeadListener(binderDead)
@@ -99,11 +104,32 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         SensorState.addListener(this, stateListener)
+        timerHandler.post(timerTick)
     }
 
     override fun onStop() {
+        timerHandler.removeCallbacks(timerTick)
         SensorState.removeListener(this, stateListener)
         super.onStop()
+    }
+
+    // The little countdown under the toggle. Only visible while a timer is running.
+    private val timerTick = object : Runnable {
+        override fun run() {
+            updateTimerText()
+            timerHandler.postDelayed(this, 1_000L)
+        }
+    }
+
+    private fun updateTimerText() {
+        val end = AutoOff.endTime(this)
+        val remaining = end - System.currentTimeMillis()
+        if (end > 0L && remaining > 0L && SensorState.isOff(this)) {
+            timerText.text = getString(R.string.timer_remaining, AutoOff.clockText(remaining))
+            timerText.visibility = View.VISIBLE
+        } else {
+            timerText.visibility = View.GONE
+        }
     }
 
     override fun onResume() {
@@ -112,6 +138,12 @@ class MainActivity : AppCompatActivity() {
             recreate()
             return
         }
+        // Notifications turned off in Android's settings: the timer cannot be used any more
+        if (AutoOff.resetIfNotificationsOff(this)) {
+            Toast.makeText(this, R.string.timer_reset_toast, Toast.LENGTH_LONG).show()
+        }
+        // After a force stop the timer is dead but its end time is still saved: pick it up again
+        AutoOff.resumeIfNeeded(applicationContext)
         refresh()
     }
 

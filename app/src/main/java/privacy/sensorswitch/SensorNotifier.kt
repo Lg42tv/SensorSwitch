@@ -44,7 +44,9 @@ object SensorNotifier {
         SensorState.setOff(context, off)
         // The auto turn off timer starts when Sensor Switch goes on, and stops when it goes off.
         // Refreshing while it stays on does not restart it.
-        if (off && !wasOff) AutoOff.schedule(context) else if (!off) AutoOff.cancel(context)
+        if (off && !wasOff) AutoOff.schedule(context)
+        else if (!off) AutoOff.cancel(context)
+        else AutoOff.resumeIfNeeded(context) // stays on: restart the timer if it died (force stop)
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
 
         if (!off) {

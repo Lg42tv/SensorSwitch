@@ -122,8 +122,10 @@
     <string name="notif_access_title">Notifications</string>
     <string name="notif_access_caption">Used for the status bar icon and the time left on the timer. Turning it off opens Android\'s settings for this app.</string>
     <string name="notif_prompt_title">Turn on notifications?</string>
-    <string name="notif_prompt_message">The timer shows the time left in a notification. Turn notifications on to see it.</string>
+    <string name="notif_prompt_message">The timer needs notifications, because it shows the time left in one. Turn them on to use the timer.</string>
     <string name="notif_prompt_yes">Turn on</string>
     <string name="notif_prompt_settings">Open Settings</string>
     <string name="notif_prompt_no">Not now</string>
+    <string name="timer_remaining">Turns off in %s</string>
+    <string name="timer_reset_toast">Timer set to Never because notifications are off</string>
 </resources>

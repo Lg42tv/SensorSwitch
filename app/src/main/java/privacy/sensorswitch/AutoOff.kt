@@ -26,6 +26,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -47,6 +52,7 @@ object AutoOff {
     private const val KEY_RETRIES = "retries"
 
     private val expiring = AtomicBoolean(false)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -59,6 +65,12 @@ object AutoOff {
     fun schedule(context: Context) {
         val app = context.applicationContext
         val minutes = SensorState.autoOffMinutes(app)
+        if (minutes > 0 && !notificationsEnabled(app)) {
+            // The timer needs notifications (it shows the time left in one)
+            SensorState.setAutoOffMinutes(app, 0)
+            cancel(app)
+            return
+        }
         if (minutes <= 0) {
             cancel(app)
             return
@@ -76,6 +88,43 @@ object AutoOff {
         }
     }
 
+    fun notificationsEnabled(context: Context): Boolean =
+        context.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() ?: true
+
+    /**
+     * The timer needs notifications. If they were turned off, set the timer to Never and stop it.
+     * Returns true if the setting was changed.
+     */
+    fun resetIfNotificationsOff(context: Context): Boolean {
+        val app = context.applicationContext
+        if (SensorState.autoOffMinutes(app) <= 0 || notificationsEnabled(app)) return false
+        SensorState.setAutoOffMinutes(app, 0)
+        cancel(app) // Sensor Switch itself stays as it is
+        return true
+    }
+
+    /**
+     * Picks the timer up again after the app was force stopped or killed. A force stop cancels
+     * the alarm and the service but leaves the saved end time. If the time ran out meanwhile,
+     * Sensor Switch is turned off now.
+     */
+    fun resumeIfNeeded(context: Context) {
+        val app = context.applicationContext
+        val end = endTime(app)
+        if (end <= 0L || !SensorState.isOff(app) || TimerService.running) return
+        val remaining = end - System.currentTimeMillis()
+        if (remaining <= 0L) {
+            scope.launch { expire(app) }
+            return
+        }
+        armAlarm(app, remaining)
+        try {
+            app.startForegroundService(Intent(app, TimerService::class.java))
+        } catch (t: Throwable) {
+            // Not allowed right now. The alarm still ends the timer.
+        }
+    }
+
     /** Stops the timer, its alarm and the service. */
     fun cancel(context: Context) {
         val app = context.applicationContext
@@ -83,6 +132,19 @@ object AutoOff {
         app.getSystemService(AlarmManager::class.java)?.cancel(pendingIntent(app))
         prefs(app).edit().putLong(KEY_END, 0L).putInt(KEY_RETRIES, 0).apply()
         app.stopService(Intent(app, TimerService::class.java))
+    }
+
+    /** "4:32" or "1:04:32", for the countdown on the main screen. */
+    fun clockText(remainingMs: Long): String {
+        val total = (remainingMs + 999) / 1000
+        val hours = total / 3600
+        val minutes = (total % 3600) / 60
+        val seconds = total % 60
+        return if (hours > 0) {
+            String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format(Locale.getDefault(), "%d:%02d", minutes, seconds)
+        }
     }
 
     /** "Turns off in 4 min", or null when no timer is running. */
