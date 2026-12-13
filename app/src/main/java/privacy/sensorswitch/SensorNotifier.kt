@@ -39,7 +39,11 @@ object SensorNotifier {
     /** [off] = true shows the icon, false removes it, null (state unknown) changes nothing. */
     fun update(context: Context, off: Boolean?) {
         if (off == null) return
+        val wasOff = SensorState.isOff(context)
         SensorState.setOff(context, off)
+        // The auto turn off timer starts when Sensor Switch goes on, and stops when it goes off.
+        // Refreshing while it stays on does not restart it.
+        if (off && !wasOff) AutoOff.schedule(context) else if (!off) AutoOff.cancel(context)
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
 
         if (!off) {

@@ -23,11 +23,14 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
+import com.google.android.material.textfield.TextInputEditText
 
-/** Settings screen: notification tap, mode (light, dark...), color palette and the About page. */
+/** Settings screen: notification tap, start on boot, auto turn off, mode, color palette and About. */
 class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +43,8 @@ class SettingsActivity : AppCompatActivity() {
         back.setImageResource(R.drawable.ic_back)
         back.setOnClickListener { finish() }
         findViewById<ImageView>(R.id.notifIcon).setImageResource(R.drawable.ic_notifications)
+        findViewById<ImageView>(R.id.bootIcon).setImageResource(R.drawable.ic_power)
+        findViewById<ImageView>(R.id.autoOffIcon).setImageResource(R.drawable.ic_timer)
         findViewById<ImageView>(R.id.modeIcon).setImageResource(R.drawable.ic_dark_mode)
         findViewById<ImageView>(R.id.themeIcon).setImageResource(R.drawable.ic_palette)
         findViewById<ImageView>(R.id.aboutIcon).setImageResource(R.drawable.ic_info)
@@ -49,6 +54,8 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         setupNotificationSwitch()
+        setupBootSwitch()
+        setupAutoOff()
         setupModeDropdown()
         setupPalettes()
     }
@@ -62,6 +69,78 @@ class SettingsActivity : AppCompatActivity() {
             // Rebuild the notification now if it is showing, so it uses the new tap action
             if (SensorState.isOff(this)) SensorNotifier.update(this, true)
         }
+    }
+
+    // ----- Start on boot: after a restart, turn Sensor Switch back on once Shizuku is running -----
+    private fun setupBootSwitch() {
+        val bootSwitch = findViewById<MaterialSwitch>(R.id.bootSwitch)
+        bootSwitch.isChecked = SensorState.startOnBoot(this)
+        bootSwitch.setOnCheckedChangeListener { _, checked -> SensorState.setStartOnBoot(this, checked) }
+    }
+
+    // ----- Turn off automatically: never (default), a preset time or a custom time -----
+    private lateinit var autoOffDropdown: MaterialAutoCompleteTextView
+    private val presetMinutes = intArrayOf(0, 5, 15, 30, 60, 120)
+
+    private fun autoOffLabels() = listOf(
+        getString(R.string.auto_off_never),
+        getString(R.string.auto_off_5),
+        getString(R.string.auto_off_15),
+        getString(R.string.auto_off_30),
+        getString(R.string.auto_off_60),
+        getString(R.string.auto_off_120),
+        getString(R.string.auto_off_custom)
+    )
+
+    private fun autoOffText(minutes: Int): String {
+        val index = presetMinutes.indexOf(minutes)
+        return if (index >= 0) autoOffLabels()[index] else getString(R.string.auto_off_custom_value, minutes)
+    }
+
+    private fun setupAutoOff() {
+        autoOffDropdown = findViewById(R.id.autoOffDropdown)
+        autoOffDropdown.setAdapter(DropdownAdapter(this, autoOffLabels()))
+        autoOffDropdown.setText(autoOffText(SensorState.autoOffMinutes(this)), false)
+        autoOffDropdown.setOnItemClickListener { _, _, position, _ ->
+            if (position < presetMinutes.size) {
+                saveAutoOff(presetMinutes[position])
+            } else {
+                askCustomMinutes()
+            }
+        }
+    }
+
+    /** Saves the time. It is used every time Sensor Switch is turned on, until it is changed. */
+    private fun saveAutoOff(minutes: Int) {
+        SensorState.setAutoOffMinutes(this, minutes)
+        autoOffDropdown.setText(autoOffText(minutes), false)
+        // If Sensor Switch is on right now, the new time starts from now (or stops for "never")
+        if (SensorState.isOff(this)) AutoOff.schedule(this)
+    }
+
+    private fun askCustomMinutes() {
+        val view = layoutInflater.inflate(R.layout.dialog_custom_time, null)
+        val field = view.findViewById<TextInputEditText>(R.id.customMinutes)
+        val current = SensorState.autoOffMinutes(this)
+        if (current > 0 && presetMinutes.indexOf(current) < 0) field.setText(current.toString())
+
+        // Put the dropdown back to the saved time unless a valid number is saved below
+        val revert = { autoOffDropdown.setText(autoOffText(SensorState.autoOffMinutes(this)), false) }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.auto_off_dialog_title)
+            .setView(view)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                val minutes = field.text?.toString()?.trim()?.toIntOrNull()
+                if (minutes == null || minutes !in 1..MAX_CUSTOM_MINUTES) {
+                    Toast.makeText(this, R.string.auto_off_invalid, Toast.LENGTH_SHORT).show()
+                    revert()
+                } else {
+                    saveAutoOff(minutes)
+                }
+            }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> revert() }
+            .setOnCancelListener { revert() }
+            .show()
     }
 
     // ----- Mode dropdown (system, light, dark, high contrast dark) -----
@@ -116,5 +195,9 @@ class SettingsActivity : AppCompatActivity() {
             container.addView(swatch)
         }
         nameView.setText(ThemeHelper.paletteName(selected))
+    }
+
+    private companion object {
+        const val MAX_CUSTOM_MINUTES = 1440 // 24 hours
     }
 }

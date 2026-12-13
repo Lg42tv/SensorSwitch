@@ -34,6 +34,7 @@ import android.widget.Toast
 internal object AboutUi {
     const val REPO_URL = "https://github.com/Lg42tv/SensorSwitch"
     const val SHIZUKU_URL = "https://github.com/RikkaApps/Shizuku"
+    const val SHIZUKU_API_URL = "https://github.com/RikkaApps/Shizuku-API"
     const val MATERIAL_URL = "https://github.com/material-components/material-components-android"
 
     /** Adds a tappable row to a card, with a thin line above it when it is not the first. */

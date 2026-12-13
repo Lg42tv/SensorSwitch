@@ -56,6 +56,7 @@ class InfoPageActivity : AppCompatActivity() {
         val card = newCard(content)
         credit(card, "Sensor Switch", getString(R.string.credit_app), AboutUi.REPO_URL)
         credit(card, "Shizuku", getString(R.string.credit_shizuku), AboutUi.SHIZUKU_URL)
+        credit(card, "Shizuku API", getString(R.string.credit_shizuku_api), AboutUi.SHIZUKU_API_URL)
         credit(
             card, "Material Components for Android",
             getString(R.string.credit_material), AboutUi.MATERIAL_URL
@@ -73,6 +74,10 @@ class InfoPageActivity : AppCompatActivity() {
         license(
             content, "Sensor Switch", getString(R.string.license_app_type),
             getString(R.string.license_app_intro, AboutUi.REPO_URL), R.raw.license_gpl3
+        )
+        license(
+            content, "Shizuku API", getString(R.string.license_mit_type),
+            getString(R.string.license_shizuku_api_intro), R.raw.license_mit_shizuku
         )
         license(
             content, getString(R.string.license_libs_name), getString(R.string.license_apache2_type),

@@ -26,6 +26,8 @@ object SensorState {
     private const val PREFS = "settings"
     const val KEY_OFF = "sensors_off"
     private const val KEY_TAP_TURNS_OFF = "notification_tap_turns_off"
+    private const val KEY_AUTO_OFF_MINUTES = "auto_off_minutes"
+    private const val KEY_START_ON_BOOT = "start_on_boot"
 
     /** Lets a screen react when the state changes from somewhere else (notification, widget, tile). */
     fun addListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
@@ -54,5 +56,23 @@ object SensorState {
     fun setTapTurnsOff(context: Context, value: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_TAP_TURNS_OFF, value).apply()
+    }
+
+    /** Minutes after which Sensor Switch turns itself off again. 0 means never (default). */
+    fun autoOffMinutes(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_AUTO_OFF_MINUTES, 0)
+
+    fun setAutoOffMinutes(context: Context, minutes: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putInt(KEY_AUTO_OFF_MINUTES, minutes).apply()
+    }
+
+    /** After a restart, turn Sensor Switch back on once Shizuku is running (default: off). */
+    fun startOnBoot(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_START_ON_BOOT, false)
+
+    fun setStartOnBoot(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_START_ON_BOOT, value).apply()
     }
 }

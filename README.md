@@ -43,6 +43,11 @@ Works on Android 8.0 and newer.
 
 - Status bar icon while Sensor Switch is on.
 
+**Automatic**
+
+- Turn off automatically: pick a time or enter your own, and Sensor Switch turns itself off again.
+- Start on boot: after a restart, turns Sensor Switch back on once Shizuku is running.
+
 
 **Private by design**
 
@@ -50,7 +55,7 @@ Works on Android 8.0 and newer.
 
 ## Setup
 
-1. Install [Shizuku](https://shizuku.rikka.app/) and start it. Follow its own instructions (wireless debugging, or root).
+1. Install [Shizuku](https://github.com/thedjchi/Shizuku) (thedjchi's fork is recommended) and start it.
 2. Open Sensor Switch and tap **Grant permission** when it asks.
 3. Use the toggle, or add the tile or the widget with the buttons at the bottom.
 
@@ -59,6 +64,8 @@ Shizuku has to be running each time you use Sensor Switch. After a reboot you us
 ## Things to know
 
 - While Sensor Switch is on, apps lose the camera and get silence from the microphone. Phone calls can still use the microphone. Auto-rotate, step counting, the compass and the proximity sensor during calls may stop working too. Turn it off to get everything back.
+- Turn off automatically uses an alarm that is not exact. When the phone is in deep sleep it can be a few minutes late.
+- Start on boot needs Shizuku to be started after the restart. Sensor Switch waits for it for up to 30 minutes and shows a "Waiting for Shizuku" notification meanwhile. On Xiaomi phones, also allow Autostart for Sensor Switch in the system settings, or Android will not run it at boot.
 - This follows Android's own "Sensors off" behavior, but phone makers can change it. Check that the camera and microphone really are blocked on your phone.
 
 ## Credits
@@ -71,7 +78,7 @@ This app was written by AI (Claude) and tested by me on my own phone.
 
 ## Libraries
 
-- [Shizuku API](https://github.com/RikkaApps/Shizuku-API) (Apache License 2.0)
+- [Shizuku API](https://github.com/RikkaApps/Shizuku-API) (MIT License)
 - [Material Components for Android](https://github.com/material-components/material-components-android) (Apache License 2.0)
 
 ## License

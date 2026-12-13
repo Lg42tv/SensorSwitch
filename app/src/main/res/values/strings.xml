@@ -75,15 +75,39 @@
     <string name="about_no_browser">No app found to open this link.</string>
     <string name="license_app_type">GNU General Public License, version 3</string>
     <string name="license_app_intro">Sensor Switch is free software. Source code: %s</string>
-    <string name="license_libs_name">Shizuku, Material Components and AndroidX libraries</string>
+    <string name="license_libs_name">Material Components and AndroidX libraries</string>
     <string name="license_apache2_type">Apache License 2.0</string>
-    <string name="license_libs_intro">Shizuku, Material Components for Android and the AndroidX libraries are licensed under the Apache License 2.0.</string>
+    <string name="license_mit_type">MIT License</string>
+    <string name="license_shizuku_api_intro">The Shizuku API library, which Sensor Switch uses to talk to Shizuku, is licensed under the MIT License.</string>
+    <string name="license_libs_intro">Material Components for Android and the AndroidX libraries are licensed under the Apache License 2.0.</string>
     <string name="credit_app">by Lg42tv</string>
     <string name="credit_shizuku">RikkaApps, Apache-2.0. Gives Sensor Switch the access it needs to change the sensor setting.</string>
+    <string name="credit_shizuku_api">RikkaApps, MIT. The library Sensor Switch uses to talk to Shizuku.</string>
     <string name="credit_material">Google, Apache-2.0. Used for the buttons, cards and dialogs.</string>
 
     <!-- First-run warning -->
     <string name="warning_title">Before you start</string>
     <string name="warning_message">Sensor Switch blocks the camera, the microphone and all other sensors for every app while it is on. Apps cannot use the camera, and they record silence from the microphone. Phone calls can still use the microphone.\n\nThese may also stop working until you turn it off again:\n\n\u2022 Auto-rotate and motion controls\n\u2022 Step counting and fitness tracking\n\u2022 The compass and map direction\n\u2022 The proximity sensor during calls, so the screen may stay on against your face\n\nIt needs Shizuku to run. Turn Sensor Switch off to get everything back.</string>
     <string name="warning_ok">Got it</string>
+
+    <!-- Start on boot and auto turn off -->
+    <string name="boot_option">Start on boot</string>
+    <string name="boot_caption">If Sensor Switch was on before a restart, turn it on again once Shizuku is running.</string>
+    <string name="auto_off_title">Turn off automatically</string>
+    <string name="auto_off_never">Never</string>
+    <string name="auto_off_5">After 5 minutes</string>
+    <string name="auto_off_15">After 15 minutes</string>
+    <string name="auto_off_30">After 30 minutes</string>
+    <string name="auto_off_60">After 1 hour</string>
+    <string name="auto_off_120">After 2 hours</string>
+    <string name="auto_off_custom">Custom time…</string>
+    <string name="auto_off_custom_value">After %d minutes</string>
+    <string name="auto_off_dialog_title">Custom time</string>
+    <string name="auto_off_dialog_hint">Minutes</string>
+    <string name="auto_off_dialog_help">A number from 1 to 1440 (24 hours)</string>
+    <string name="auto_off_invalid">Enter a number from 1 to 1440</string>
+    <string name="reapply_channel">Waiting for Shizuku</string>
+    <string name="reapply_title">Waiting for Shizuku</string>
+    <string name="reapply_text">Sensor Switch turns back on as soon as Shizuku is running.</string>
+    <string name="reapply_cancel">Cancel</string>
 </resources>

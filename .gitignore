@@ -1,14 +1,29 @@
-*.iml
+# Gradle
 .gradle/
-local.properties
-.idea/
 build/
+.kotlin/
+
+# Local config / secrets
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.env
+secrets.properties
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Android / native
 captures/
 .externalNativeBuild/
 .cxx/
 *.apk
-
-# Signing keys - never commit these
-*.jks
-*.keystore
-keystore.properties
+*.log
+*.aab
+*.hprof
