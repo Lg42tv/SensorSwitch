@@ -18,20 +18,43 @@
 
 package privacy.sensorswitch
 
+import android.Manifest
+import android.app.NotificationManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 
-/** Settings screen: notification tap, start on boot, auto turn off, mode, color palette and About. */
+/** Settings screen: notifications, notification tap, start on boot, auto turn off, mode, palette and About. */
 class SettingsActivity : AppCompatActivity() {
+
+    private lateinit var notifAccessSwitch: MaterialSwitch
+    private var syncingNotifSwitch = false
+
+    // Android 13+ shows its own permission prompt for notifications
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+            refreshNotificationSwitch()
+            // Denied for good: Android will not ask again, so send the user to its settings
+            if (!notificationsEnabled() && Build.VERSION.SDK_INT >= 33 &&
+                !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+            ) {
+                openNotificationSettings()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeHelper.apply(this)
@@ -42,6 +65,7 @@ class SettingsActivity : AppCompatActivity() {
         val back = findViewById<ImageView>(R.id.backButton)
         back.setImageResource(R.drawable.ic_back)
         back.setOnClickListener { finish() }
+        findViewById<ImageView>(R.id.notifAccessIcon).setImageResource(R.drawable.ic_notifications)
         findViewById<ImageView>(R.id.notifIcon).setImageResource(R.drawable.ic_notifications)
         findViewById<ImageView>(R.id.bootIcon).setImageResource(R.drawable.ic_power)
         findViewById<ImageView>(R.id.autoOffIcon).setImageResource(R.drawable.ic_timer)
@@ -53,11 +77,70 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(android.content.Intent(this, AboutActivity::class.java))
         }
 
+        setupNotificationAccess()
         setupNotificationSwitch()
         setupBootSwitch()
         setupAutoOff()
         setupModeDropdown()
         setupPalettes()
+    }
+
+    // ----- Notifications on or off. Android decides, so this sends the user there -----
+    private fun notificationsEnabled(): Boolean =
+        getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() ?: true
+
+    private fun setupNotificationAccess() {
+        notifAccessSwitch = findViewById(R.id.notifAccessSwitch)
+        refreshNotificationSwitch()
+        notifAccessSwitch.setOnCheckedChangeListener { _, checked ->
+            if (syncingNotifSwitch) return@setOnCheckedChangeListener
+            // Show the real state again. It changes when the user comes back from Android's settings.
+            refreshNotificationSwitch()
+            if (checked) requestNotifications() else openNotificationSettings()
+        }
+    }
+
+    private fun refreshNotificationSwitch() {
+        syncingNotifSwitch = true
+        notifAccessSwitch.isChecked = notificationsEnabled()
+        syncingNotifSwitch = false
+    }
+
+    /** Turning on: the system permission prompt on Android 13+, Android's settings before that. */
+    private fun requestNotifications() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            openNotificationSettings()
+        }
+    }
+
+    private fun openNotificationSettings() {
+        try {
+            startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            )
+        } catch (e: ActivityNotFoundException) {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            )
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::notifAccessSwitch.isInitialized) refreshNotificationSwitch() // may have changed in Android's settings
+    }
+
+    /** The timer shows the time left in a notification. Suggest turning them on. */
+    private fun askTurnOnNotifications() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.notif_prompt_title)
+            .setMessage(R.string.notif_prompt_message)
+            .setPositiveButton(R.string.notif_prompt_yes) { _, _ -> requestNotifications() }
+            .setNegativeButton(R.string.notif_prompt_no, null)
+            .show()
     }
 
     // ----- Notification: tap turns Sensor Switch off (default) or opens the app -----
@@ -114,6 +197,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun saveAutoOff(minutes: Int) {
         SensorState.setAutoOffMinutes(this, minutes)
         autoOffDropdown.setText(autoOffText(minutes), false)
+        if (minutes > 0 && !notificationsEnabled()) askTurnOnNotifications()
         // If Sensor Switch is on right now, the new time starts from now (or stops for "never")
         if (SensorState.isOff(this)) {
             AutoOff.schedule(this)

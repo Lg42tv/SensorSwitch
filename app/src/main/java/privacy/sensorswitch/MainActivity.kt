@@ -19,6 +19,7 @@
 package privacy.sensorswitch
 
 import android.Manifest
+import android.app.NotificationManager
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
@@ -32,6 +33,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
 
@@ -131,6 +133,17 @@ class MainActivity : AppCompatActivity() {
                 return
             }
         }
+        // The timer shows the time left in a notification: suggest turning notifications on
+        if (checked && SensorState.autoOffMinutes(this) > 0 && !notificationsEnabled()) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.notif_prompt_title)
+                .setMessage(R.string.notif_prompt_message)
+                .setPositiveButton(R.string.notif_prompt_settings) { _, _ ->
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                }
+                .setNegativeButton(R.string.notif_prompt_no, null)
+                .show()
+        }
         lifecycleScope.launch {
             try {
                 val off = ShizukuClient.setSensorsOff(this@MainActivity, checked)
@@ -148,6 +161,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    private fun notificationsEnabled(): Boolean =
+        getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() ?: true
 
     /** Shows the real state without triggering the toggle's listener. */
     private fun setToggle(checked: Boolean) {
