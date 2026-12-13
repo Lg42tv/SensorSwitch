@@ -64,7 +64,7 @@ Shizuku has to be running each time you use Sensor Switch. After a reboot you us
 ## Things to know
 
 - While Sensor Switch is on, apps lose the camera and get silence from the microphone. Phone calls can still use the microphone. Auto-rotate, step counting, the compass and the proximity sensor during calls may stop working too. Turn it off to get everything back.
-- Turn off automatically uses an alarm that is not exact. When the phone is in deep sleep it can be a few minutes late.
+- Turn off automatically runs a small background service with a notification that counts down the time left. For timers up to 2 hours it keeps the CPU awake so it ends on time while the screen is off, which uses a little battery.
 - Start on boot needs Shizuku to be started after the restart. Sensor Switch waits for it for up to 30 minutes and shows a "Waiting for Shizuku" notification meanwhile. On Xiaomi phones, also allow Autostart for Sensor Switch in the system settings, or Android will not run it at boot.
 - This follows Android's own "Sensors off" behavior, but phone makers can change it. Check that the camera and microphone really are blocked on your phone.
 

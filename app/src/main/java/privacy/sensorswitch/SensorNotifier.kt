@@ -30,11 +30,12 @@ import android.graphics.drawable.Icon
  * Shows the Sensor Switch icon in the status bar (next to Wi-Fi etc.) while it is on.
  * Implemented as a silent, ongoing, low-importance notification. It is removed when the switch
  * is turned off, and comes back by itself if the user swipes it away while the switch is on.
+ * While the auto turn off timer runs, the notification also shows the time left.
  */
 object SensorNotifier {
 
     private const val CHANNEL_ID = "sensors_off"
-    private const val NOTIFICATION_ID = 1
+    const val NOTIFICATION_ID = 1
 
     /** [off] = true shows the icon, false removes it, null (state unknown) changes nothing. */
     fun update(context: Context, off: Boolean?) {
@@ -48,10 +49,16 @@ object SensorNotifier {
 
         if (!off) {
             nm.cancel(NOTIFICATION_ID)
+            nm.cancel(AutoOff.FAILURE_NOTIFICATION_ID)
             return
         }
+        nm.notify(NOTIFICATION_ID, build(context))
+    }
 
-        nm.createNotificationChannel(
+    /** The notification for "Sensor Switch is on". Also used by the timer service. */
+    fun build(context: Context): Notification {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        nm?.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
                 context.getString(R.string.notif_channel),
@@ -76,18 +83,25 @@ object SensorNotifier {
         )
 
         val tapTurnsOff = SensorState.tapTurnsOff(context)
+        val tapLine = context.getString(
+            if (tapTurnsOff) R.string.notif_text_tap_off else R.string.notif_text_open
+        )
+        val timeLine = AutoOff.remainingText(context) // null when no timer is running
+
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tile_on)
             .setContentTitle(context.getString(R.string.notif_title))
-            .setContentText(
-                context.getString(if (tapTurnsOff) R.string.notif_text_tap_off else R.string.notif_text_open)
-            )
+            .setContentText(timeLine ?: tapLine)
             .setContentIntent(if (tapTurnsOff) turnOff else open)
             .setDeleteIntent(dismissed)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setCategory(Notification.CATEGORY_STATUS)
+
+        if (timeLine != null) {
+            builder.setStyle(Notification.BigTextStyle().bigText(timeLine + "\n" + tapLine))
+        }
 
         if (!tapTurnsOff) {
             // Tapping opens the app, so keep a one-tap way to turn Sensor Switch off
@@ -99,7 +113,6 @@ object SensorNotifier {
                 ).build()
             )
         }
-
-        nm.notify(NOTIFICATION_ID, builder.build())
+        return builder.build()
     }
 }

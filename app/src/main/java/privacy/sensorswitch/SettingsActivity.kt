@@ -115,7 +115,10 @@ class SettingsActivity : AppCompatActivity() {
         SensorState.setAutoOffMinutes(this, minutes)
         autoOffDropdown.setText(autoOffText(minutes), false)
         // If Sensor Switch is on right now, the new time starts from now (or stops for "never")
-        if (SensorState.isOff(this)) AutoOff.schedule(this)
+        if (SensorState.isOff(this)) {
+            AutoOff.schedule(this)
+            SensorNotifier.update(this, true) // refresh the time left in the notification
+        }
     }
 
     private fun askCustomMinutes() {

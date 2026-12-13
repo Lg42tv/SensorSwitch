@@ -26,15 +26,21 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-/** The auto turn off time is up: turn Sensor Switch off again. */
+/** The backup alarm of the auto turn off timer. It matters when the timer service was killed. */
 class AutoOffReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
-        if (!SensorState.isOff(app)) return // already off, nothing to do
+        val end = AutoOff.endTime(app)
+        if (end <= 0L || !SensorState.isOff(app)) return // timer was stopped or it is already off
+        val remaining = end - System.currentTimeMillis()
+        if (remaining > 1_000L) {
+            AutoOff.armAlarm(app, remaining) // came early, wait for the real end
+            return
+        }
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
             try {
-                if (!SensorActions.apply(app, false)) AutoOff.retryLater(app)
+                AutoOff.expire(app)
             } finally {
                 pending.finish()
             }

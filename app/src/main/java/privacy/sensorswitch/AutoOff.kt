@@ -19,48 +19,124 @@
 package privacy.sensorswitch
 
 import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * The "turn off automatically" timer. It starts when Sensor Switch is turned on and, after the
- * time chosen in Settings, turns it off again. The alarm is not exact, so in deep sleep it can
- * fire a few minutes late. That avoids needing the "alarms and reminders" permission.
+ * The "turn off automatically" timer.
+ *
+ * It starts when Sensor Switch is turned on. [TimerService] keeps it running with a notification
+ * that shows the time left, and an alarm backs it up in case the service was killed. When the
+ * time is up Sensor Switch is turned off. If Shizuku is not ready, it tries again after a minute,
+ * three times, and then shows a notification that it failed.
  */
 object AutoOff {
+    const val FAILURE_NOTIFICATION_ID = 3
+    private const val FAILURE_CHANNEL_ID = "auto_off_failed"
     private const val REQUEST_CODE = 10
-    private const val RETRY_DELAY_MS = 2 * 60_000L
-    private const val MAX_RETRIES = 5
-    private const val PREFS = "settings"
-    private const val KEY_RETRIES = "auto_off_retries"
+    private const val RETRY_DELAY_MS = 60_000L
+    private const val MAX_RETRIES = 3
+    private const val PREFS = "timer_state"
+    private const val KEY_END = "end_time"
+    private const val KEY_RETRIES = "retries"
 
-    /** Starts the timer from now, or just stops it if the chosen time is "never". */
+    private val expiring = AtomicBoolean(false)
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** When the timer ends (wall clock, in ms), or 0 when no timer is running. */
+    fun endTime(context: Context): Long = prefs(context).getLong(KEY_END, 0L)
+
+    private fun retries(context: Context): Int = prefs(context).getInt(KEY_RETRIES, 0)
+
+    /** Starts the timer from now with the time chosen in Settings. "Never" just stops it. */
     fun schedule(context: Context) {
-        cancel(context)
-        val minutes = SensorState.autoOffMinutes(context)
-        if (minutes <= 0) return
-        setAlarm(context, minutes * 60_000L)
-    }
-
-    fun cancel(context: Context) {
-        context.getSystemService(AlarmManager::class.java)?.cancel(pendingIntent(context))
-        if (retries(context) != 0) setRetries(context, 0)
-    }
-
-    /** Shizuku was not ready when the timer ran. Try again in a couple of minutes. */
-    fun retryLater(context: Context) {
-        val retries = retries(context) + 1
-        if (retries > MAX_RETRIES) {
-            setRetries(context, 0)
+        val app = context.applicationContext
+        val minutes = SensorState.autoOffMinutes(app)
+        if (minutes <= 0) {
+            cancel(app)
             return
         }
-        setRetries(context, retries)
-        setAlarm(context, RETRY_DELAY_MS)
+        val delay = minutes * 60_000L
+        prefs(app).edit()
+            .putLong(KEY_END, System.currentTimeMillis() + delay)
+            .putInt(KEY_RETRIES, 0)
+            .apply()
+        armAlarm(app, delay)
+        try {
+            app.startForegroundService(Intent(app, TimerService::class.java))
+        } catch (t: Throwable) {
+            // The system did not allow the service right now. The alarm still ends the timer.
+        }
     }
 
-    private fun setAlarm(context: Context, delayMs: Long) {
+    /** Stops the timer, its alarm and the service. */
+    fun cancel(context: Context) {
+        val app = context.applicationContext
+        if (endTime(app) == 0L) return // nothing is running
+        app.getSystemService(AlarmManager::class.java)?.cancel(pendingIntent(app))
+        prefs(app).edit().putLong(KEY_END, 0L).putInt(KEY_RETRIES, 0).apply()
+        app.stopService(Intent(app, TimerService::class.java))
+    }
+
+    /** "Turns off in 4 min", or null when no timer is running. */
+    fun remainingText(context: Context): String? {
+        val end = endTime(context)
+        if (end <= 0L) return null
+        val remaining = end - System.currentTimeMillis()
+        if (remaining <= 0L) return context.getString(R.string.notif_off_now)
+        if (remaining < 60_000L) {
+            return context.getString(R.string.notif_off_in_sec, (remaining + 999) / 1000)
+        }
+        val minutes = (remaining + 59_999) / 60_000
+        return if (minutes >= 60) {
+            context.getString(R.string.notif_off_in_hm, minutes / 60, minutes % 60)
+        } else {
+            context.getString(R.string.notif_off_in_min, minutes)
+        }
+    }
+
+    /**
+     * The time is up. Turns Sensor Switch off. Returns true when this is finished (done, or
+     * given up), false when it will try again in a minute.
+     */
+    suspend fun expire(context: Context): Boolean {
+        val app = context.applicationContext
+        if (!expiring.compareAndSet(false, true)) return false // already being handled
+        try {
+            if (!SensorState.isOff(app)) {
+                cancel(app)
+                return true
+            }
+            if (SensorActions.apply(app, false)) return true
+
+            val retries = retries(app) + 1
+            if (retries > MAX_RETRIES) {
+                // Give up. Sensor Switch stays on, so show the plain notification again and tell the user.
+                cancel(app)
+                SensorNotifier.update(app, true)
+                showFailure(app)
+                return true
+            }
+            prefs(app).edit()
+                .putLong(KEY_END, System.currentTimeMillis() + RETRY_DELAY_MS)
+                .putInt(KEY_RETRIES, retries)
+                .apply()
+            armAlarm(app, RETRY_DELAY_MS)
+            return false
+        } finally {
+            expiring.set(false)
+        }
+    }
+
+    /** An alarm that ends the timer even if the service was killed. It can be a little late in deep sleep. */
+    fun armAlarm(context: Context, delayMs: Long) {
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return
         alarms.setAndAllowWhileIdle(
             AlarmManager.ELAPSED_REALTIME_WAKEUP,
@@ -75,11 +151,29 @@ object AutoOff {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
 
-    private fun retries(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_RETRIES, 0)
-
-    private fun setRetries(context: Context, value: Int) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putInt(KEY_RETRIES, value).apply()
+    private fun showFailure(context: Context) {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        nm.createNotificationChannel(
+            NotificationChannel(
+                FAILURE_CHANNEL_ID,
+                context.getString(R.string.auto_off_failed_channel),
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+        )
+        val open = PendingIntent.getActivity(
+            context, 6,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        nm.notify(
+            FAILURE_NOTIFICATION_ID,
+            Notification.Builder(context, FAILURE_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_tile_on)
+                .setContentTitle(context.getString(R.string.auto_off_failed_title))
+                .setContentText(context.getString(R.string.auto_off_failed_text))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build()
+        )
     }
 }

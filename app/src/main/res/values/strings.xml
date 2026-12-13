@@ -110,4 +110,11 @@
     <string name="reapply_title">Waiting for Shizuku</string>
     <string name="reapply_text">Sensor Switch turns back on as soon as Shizuku is running.</string>
     <string name="reapply_cancel">Cancel</string>
+    <string name="notif_off_in_min">Turns off in %d min</string>
+    <string name="notif_off_in_sec">Turns off in %d s</string>
+    <string name="notif_off_in_hm">Turns off in %1$d h %2$02d min</string>
+    <string name="notif_off_now">Turning off\u2026</string>
+    <string name="auto_off_failed_channel">Timer problems</string>
+    <string name="auto_off_failed_title">Could not turn Sensor Switch off</string>
+    <string name="auto_off_failed_text">Shizuku is not responding. Open Sensor Switch to turn it off.</string>
 </resources>
