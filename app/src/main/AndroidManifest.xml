@@ -26,7 +26,17 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <activity
+            android:name=".ShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <activity
             android:name=".SettingsActivity"
@@ -64,6 +74,16 @@
         <receiver
             android:name=".NotificationDismissReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".AutomationReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="privacy.sensorswitch.action.TURN_ON" />
+                <action android:name="privacy.sensorswitch.action.TURN_OFF" />
+                <action android:name="privacy.sensorswitch.action.TOGGLE" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".AutoOffReceiver"

@@ -178,6 +178,45 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Automation: other apps may switch Sensor Switch with an intent -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30sp"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/automationIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="12dp"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/automationSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:text="@string/automation_option"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/automation_caption"
+                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Mode: system, light, dark, high contrast dark -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -264,41 +303,6 @@
                     android:layout_marginTop="8dp"
                     android:textAppearance="?attr/textAppearanceBodyMedium" />
             </LinearLayout>
-        </LinearLayout>
-
-        <!-- About (licenses and credits live inside it) -->
-        <LinearLayout
-            android:id="@+id/aboutRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="30sp"
-            android:background="?android:attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:minHeight="48dp"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:id="@+id/aboutIcon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:importantForAccessibility="no" />
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="16dp"
-                android:layout_marginStart="16dp"
-                android:layout_weight="1"
-                android:text="@string/about_title"
-                android:textSize="18sp" />
-
-            <ImageView
-                android:id="@+id/aboutChevron"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:importantForAccessibility="no" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

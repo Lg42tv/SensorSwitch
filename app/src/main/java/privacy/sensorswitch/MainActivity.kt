@@ -33,6 +33,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -248,11 +249,22 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ----- Settings gear (top right) -----
+    // ----- Three dots (top right): Settings and About -----
     private fun setupSettingsButton() {
-        val gear = findViewById<ImageView>(R.id.settingsButton)
-        gear.setImageResource(R.drawable.ic_settings)
-        gear.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+        val menuButton = findViewById<ImageView>(R.id.settingsButton)
+        menuButton.setImageResource(R.drawable.ic_more_vert)
+        menuButton.setOnClickListener { anchor ->
+            val popup = PopupMenu(this, anchor)
+            popup.menuInflater.inflate(R.menu.main_menu, popup.menu)
+            popup.setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    R.id.menu_settings -> startActivity(Intent(this, SettingsActivity::class.java))
+                    R.id.menu_about -> startActivity(Intent(this, AboutActivity::class.java))
+                }
+                true
+            }
+            popup.show()
+        }
     }
 
     // ----- Add tile / widget buttons -----

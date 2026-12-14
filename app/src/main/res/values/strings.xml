@@ -75,11 +75,11 @@
     <string name="about_no_browser">No app found to open this link.</string>
     <string name="license_app_type">GNU General Public License, version 3</string>
     <string name="license_app_intro">Sensor Switch is free software. Source code: %s</string>
-    <string name="license_libs_name">Material Components and AndroidX libraries</string>
+    <string name="license_libs_name">Kotlin, Material Components and AndroidX libraries</string>
     <string name="license_apache2_type">Apache License 2.0</string>
     <string name="license_mit_type">MIT License</string>
     <string name="license_shizuku_api_intro">The Shizuku API library, which Sensor Switch uses to talk to Shizuku, is licensed under the MIT License.</string>
-    <string name="license_libs_intro">Material Components for Android and the AndroidX libraries are licensed under the Apache License 2.0.</string>
+    <string name="license_libs_intro">Kotlin and its coroutines library, Material Components for Android and the AndroidX libraries are licensed under the Apache License 2.0.</string>
     <string name="credit_app">by Lg42tv</string>
     <string name="credit_shizuku">RikkaApps, Apache-2.0. Gives Sensor Switch the access it needs to change the sensor setting.</string>
     <string name="credit_shizuku_api">RikkaApps, MIT. The library Sensor Switch uses to talk to Shizuku.</string>
@@ -128,4 +128,15 @@
     <string name="notif_prompt_no">Not now</string>
     <string name="timer_remaining">Turns off in %s</string>
     <string name="timer_reset_toast">Timer set to Never because notifications are off</string>
+
+    <!-- Menu, automation and shortcuts -->
+    <string name="more_options">More options</string>
+    <string name="automation_option">Allow automation</string>
+    <string name="automation_caption">Lets other apps, such as Tasker, turn Sensor Switch on or off with an intent. Launcher shortcuts always work.</string>
+    <string name="shortcut_on_short">Turn on</string>
+    <string name="shortcut_on_long">Turn Sensor Switch on</string>
+    <string name="shortcut_off_short">Turn off</string>
+    <string name="shortcut_off_long">Turn Sensor Switch off</string>
+    <string name="shortcut_toggle_short">Toggle</string>
+    <string name="shortcut_toggle_long">Toggle Sensor Switch</string>
 </resources>

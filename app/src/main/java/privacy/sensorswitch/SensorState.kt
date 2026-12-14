@@ -28,6 +28,7 @@ object SensorState {
     private const val KEY_TAP_TURNS_OFF = "notification_tap_turns_off"
     private const val KEY_AUTO_OFF_MINUTES = "auto_off_minutes"
     private const val KEY_START_ON_BOOT = "start_on_boot"
+    private const val KEY_AUTOMATION = "automation_enabled"
 
     /** Lets a screen react when the state changes from somewhere else (notification, widget, tile). */
     fun addListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
@@ -74,5 +75,14 @@ object SensorState {
     fun setStartOnBoot(context: Context, value: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_START_ON_BOOT, value).apply()
+    }
+
+    /** Other apps may turn Sensor Switch on or off with an intent (default: off). */
+    fun automationEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_AUTOMATION, false)
+
+    fun setAutomationEnabled(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_AUTOMATION, value).apply()
     }
 }

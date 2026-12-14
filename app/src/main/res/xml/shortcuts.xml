@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="turn_on"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_on"
+        android:shortcutLongLabel="@string/shortcut_on_long"
+        android:shortcutShortLabel="@string/shortcut_on_short">
+        <intent
+            android:action="privacy.sensorswitch.action.TURN_ON"
+            android:targetClass="privacy.sensorswitch.ShortcutActivity"
+            android:targetPackage="privacy.sensorswitch" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="turn_off"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_off"
+        android:shortcutLongLabel="@string/shortcut_off_long"
+        android:shortcutShortLabel="@string/shortcut_off_short">
+        <intent
+            android:action="privacy.sensorswitch.action.TURN_OFF"
+            android:targetClass="privacy.sensorswitch.ShortcutActivity"
+            android:targetPackage="privacy.sensorswitch" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="toggle"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_on"
+        android:shortcutLongLabel="@string/shortcut_toggle_long"
+        android:shortcutShortLabel="@string/shortcut_toggle_short">
+        <intent
+            android:action="privacy.sensorswitch.action.TOGGLE"
+            android:targetClass="privacy.sensorswitch.ShortcutActivity"
+            android:targetPackage="privacy.sensorswitch" />
+    </shortcut>
+</shortcuts>

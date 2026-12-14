@@ -8,6 +8,7 @@ While Sensor Switch is on, apps can't use the camera, they record only silence f
 • Tap the notification to turn it off again
 • Turn off automatically after a time you choose
 • Start on boot: turns it back on after a restart, once Shizuku is running
+• Launcher shortcuts and intents for automation apps such as Tasker
 • Material 3 design with light, dark and high contrast modes and color palettes
 
 Needs Shizuku to be installed and running.

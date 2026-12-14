@@ -38,7 +38,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 
-/** Settings screen: notifications, notification tap, start on boot, auto turn off, mode, palette and About. */
+/** Settings screen: notifications, notification tap, start on boot, auto turn off, mode and palette. */
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var notifAccessSwitch: MaterialSwitch
@@ -75,15 +75,12 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<ImageView>(R.id.autoOffIcon).setImageResource(R.drawable.ic_timer)
         findViewById<ImageView>(R.id.modeIcon).setImageResource(R.drawable.ic_dark_mode)
         findViewById<ImageView>(R.id.themeIcon).setImageResource(R.drawable.ic_palette)
-        findViewById<ImageView>(R.id.aboutIcon).setImageResource(R.drawable.ic_info)
-        findViewById<ImageView>(R.id.aboutChevron).setImageResource(R.drawable.ic_chevron_right)
-        findViewById<View>(R.id.aboutRow).setOnClickListener {
-            startActivity(android.content.Intent(this, AboutActivity::class.java))
-        }
+        findViewById<ImageView>(R.id.automationIcon).setImageResource(R.drawable.ic_settings)
 
         setupNotificationAccess()
         setupNotificationSwitch()
         setupBootSwitch()
+        setupAutomationSwitch()
         setupAutoOff()
         setupModeDropdown()
         setupPalettes()
@@ -178,6 +175,15 @@ class SettingsActivity : AppCompatActivity() {
         val bootSwitch = findViewById<MaterialSwitch>(R.id.bootSwitch)
         bootSwitch.isChecked = SensorState.startOnBoot(this)
         bootSwitch.setOnCheckedChangeListener { _, checked -> SensorState.setStartOnBoot(this, checked) }
+    }
+
+    // ----- Automation: let other apps turn Sensor Switch on or off with an intent -----
+    private fun setupAutomationSwitch() {
+        val automationSwitch = findViewById<MaterialSwitch>(R.id.automationSwitch)
+        automationSwitch.isChecked = SensorState.automationEnabled(this)
+        automationSwitch.setOnCheckedChangeListener { _, checked ->
+            SensorState.setAutomationEnabled(this, checked)
+        }
     }
 
     // ----- Turn off automatically: never (default), a preset time or a custom time -----

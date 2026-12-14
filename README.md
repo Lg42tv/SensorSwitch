@@ -47,7 +47,7 @@ Works on Android 8.0 and newer.
 
 - Turn off automatically: pick a time or enter your own, and Sensor Switch turns itself off again.
 - Start on boot: after a restart, turns Sensor Switch back on once Shizuku is running.
-
+- Automation: other apps (Tasker, Automate, adb) can turn Sensor Switch on or off with an intent.
 
 **Private by design**
 
@@ -68,6 +68,28 @@ Shizuku has to be running each time you use Sensor Switch. After a reboot you us
 - Start on boot needs Shizuku to be started after the restart. Sensor Switch waits for it for up to 30 minutes and shows a "Waiting for Shizuku" notification meanwhile. On Xiaomi phones, also allow Autostart for Sensor Switch in the system settings, or Android will not run it at boot.
 - This follows Android's own "Sensors off" behavior, but phone makers can change it. Check that the camera and microphone really are blocked on your phone.
 
+## Automation
+
+Launcher shortcuts need no setup: long-press the app icon.
+
+Other apps can send one of these actions to the receiver `privacy.sensorswitch/.AutomationReceiver`. First switch on **Allow automation** in Settings, because any app could send a broadcast.
+
+| Action | What it does |
+| --- | --- |
+| `privacy.sensorswitch.action.TURN_ON` | Turns Sensor Switch on (sensors blocked) |
+| `privacy.sensorswitch.action.TURN_OFF` | Turns Sensor Switch off |
+| `privacy.sensorswitch.action.TOGGLE` | Switches to the other state |
+
+From adb:
+
+```
+adb shell am broadcast -a privacy.sensorswitch.action.TURN_ON -n privacy.sensorswitch/.AutomationReceiver
+```
+
+In Tasker, use Send Intent with the action above, Package `privacy.sensorswitch`, Class `privacy.sensorswitch.AutomationReceiver` and Target set to Broadcast Receiver.
+
+Shizuku has to be running for shortcuts and intents too. The timer from Settings applies when you turn Sensor Switch on this way.
+
 ## Credits
 
 - [Shizuku](https://github.com/RikkaApps/Shizuku) by RikkaApps (Apache License 2.0) gives the app the access it needs.
@@ -79,6 +101,7 @@ This app was written by AI (Claude) and tested by me on my own phone.
 ## Libraries
 
 - [Shizuku API](https://github.com/RikkaApps/Shizuku-API) (MIT License)
+- [Kotlin](https://kotlinlang.org/) standard library and [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) (Apache License 2.0)
 - [Material Components for Android](https://github.com/material-components/material-components-android) (Apache License 2.0)
 
 ## License
