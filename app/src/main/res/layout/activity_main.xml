@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
@@ -28,80 +29,61 @@
             android:contentDescription="@string/settings"
             android:scaleType="center" />
 
-        <!-- Shizuku status at the top: connected, or what is missing -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40sp"
+            android:orientation="vertical">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sensorToggle"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:checkable="true"
+                android:checked="false"
+                android:saveEnabled="false"
+                android:text="@string/state_off"
+                android:textColor="@color/toggle_text"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/toggle_bg"
+                app:cornerRadius="28dp" />
+        </LinearLayout>
+
+        <!-- Time left on the auto turn off timer: only shown while a timer runs -->
+        <TextView
+            android:id="@+id/timerRemaining"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16sp"
+            android:drawablePadding="8dp"
+            android:drawableStart="@drawable/ic_timer"
+            android:gravity="center_vertical"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:visibility="gone" />
+
+        <!-- Shizuku setup: only shown while something is missing -->
         <TextView
             android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8sp"
+            android:layout_marginTop="30sp"
             android:textAppearance="?attr/textAppearanceHeadlineSmall"
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/setupButton"
             style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16sp"
-            android:minHeight="48dp"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:visibility="gone" />
-
-        <Space
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <!-- The big round toggle: icon, On / Off, and the time left while a timer runs -->
-        <FrameLayout
-            android:id="@+id/sensorToggle"
-            android:layout_width="260dp"
-            android:layout_height="260dp"
-            android:layout_gravity="center_horizontal"
-            android:background="@drawable/toggle_circle_bg"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackgroundBorderless">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical">
-
-                <ImageView
-                    android:id="@+id/toggleIcon"
-                    android:layout_width="104dp"
-                    android:layout_height="104dp"
-                    android:importantForAccessibility="no"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_tile_off"
-                    android:tint="@color/toggle_circle_content" />
-
-                <TextView
-                    android:id="@+id/toggleLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/tile_off"
-                    android:textColor="@color/toggle_circle_content"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/timerRemaining"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="6dp"
-                    android:drawableStart="@drawable/ic_timer"
-                    android:drawableTint="@color/toggle_circle_content"
-                    android:gravity="center_vertical"
-                    android:textColor="@color/toggle_circle_content"
-                    android:textSize="20sp"
-                    android:visibility="gone" />
-            </LinearLayout>
-        </FrameLayout>
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20sp"
+            android:layout_marginLeft="20sp"
+            android:layout_marginTop="16sp"
+            android:layout_marginEnd="20sp"
+            android:layout_marginRight="20sp"
+            android:minHeight="48dp"
+            android:visibility="gone" />
 
         <Space
             android:layout_width="match_parent"
