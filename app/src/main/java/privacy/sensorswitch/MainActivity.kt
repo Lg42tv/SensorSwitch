@@ -42,12 +42,14 @@ import rikka.shizuku.Shizuku
 class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
-    private lateinit var toggle: MaterialButton
+    private lateinit var toggle: View
+    private lateinit var toggleIcon: ImageView
+    private lateinit var toggleLabel: TextView
     private lateinit var setupButton: MaterialButton
     private lateinit var timerText: TextView
     private val timerHandler = Handler(Looper.getMainLooper())
     private var appliedTheme = 0
-    private var syncing = false
+    private var currentOff = false // true = Sensor Switch is on (sensors are turned off)
 
     private val permissionListener =
         Shizuku.OnRequestPermissionResultListener { _, _ -> runOnUiThread { refresh() } }
@@ -72,6 +74,8 @@ class MainActivity : AppCompatActivity() {
 
         statusText = findViewById(R.id.title)
         toggle = findViewById(R.id.sensorToggle)
+        toggleIcon = findViewById(R.id.toggleIcon)
+        toggleLabel = findViewById(R.id.toggleLabel)
         setupButton = findViewById(R.id.setupButton)
         timerText = findViewById(R.id.timerRemaining)
 
@@ -83,9 +87,7 @@ class MainActivity : AppCompatActivity() {
         setupAddButtons()
 
         setupButton.setOnClickListener { handleSetup() }
-        toggle.addOnCheckedChangeListener { _, checked ->
-            if (!syncing) onToggle(checked)
-        }
+        toggle.setOnClickListener { onToggle(!currentOff) }
 
         // A short note about what blocking sensors can affect, shown once. The notification
         // permission is asked for after it, so the two prompts do not stack.
@@ -113,7 +115,7 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
     }
 
-    // The little countdown under the toggle. Only visible while a timer is running.
+    // The little countdown inside the circle. Only visible while a timer is running.
     private val timerTick = object : Runnable {
         override fun run() {
             updateTimerText()
@@ -125,7 +127,7 @@ class MainActivity : AppCompatActivity() {
         val end = AutoOff.endTime(this)
         val remaining = end - System.currentTimeMillis()
         if (end > 0L && remaining > 0L && SensorState.isOff(this)) {
-            timerText.text = getString(R.string.timer_remaining, AutoOff.clockText(remaining))
+            timerText.text = AutoOff.clockText(remaining)
             timerText.visibility = View.VISIBLE
         } else {
             timerText.visibility = View.GONE
@@ -159,8 +161,7 @@ class MainActivity : AppCompatActivity() {
         when (ShizukuClient.status()) {
             ShizukuClient.Status.READY -> Unit
             else -> {
-                // Not set up yet: put the toggle back and help with the setup
-                setToggle(!checked)
+                // Not set up yet: help with the setup
                 handleSetup()
                 return
             }
@@ -176,6 +177,7 @@ class MainActivity : AppCompatActivity() {
                 .setNegativeButton(R.string.notif_prompt_no, null)
                 .show()
         }
+        setToggle(checked) // show the change right away, the result below corrects it if needed
         lifecycleScope.launch {
             try {
                 val off = ShizukuClient.setSensorsOff(this@MainActivity, checked)
@@ -197,17 +199,18 @@ class MainActivity : AppCompatActivity() {
     private fun notificationsEnabled(): Boolean =
         getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() ?: true
 
-    /** Shows the real state without triggering the toggle's listener. */
-    private fun setToggle(checked: Boolean) {
-        syncing = true
-        toggle.isChecked = checked
-        syncing = false
-        toggle.setText(if (checked) R.string.state_on else R.string.state_off)
+    /** Draws the round toggle: icon (normal or slashed), On / Off and its colors. */
+    private fun setToggle(off: Boolean) {
+        currentOff = off
+        toggle.isActivated = off
+        toggleIcon.setImageResource(if (off) R.drawable.ic_tile_on else R.drawable.ic_tile_off)
+        toggleLabel.setText(if (off) R.string.tile_on else R.string.tile_off)
+        toggle.contentDescription = getString(if (off) R.string.state_on else R.string.state_off)
     }
 
     private fun showState(off: Boolean) {
         setToggle(off)
-        statusText.text = "" // the line above the toggle is only used for setup problems
+        statusText.setText(R.string.status_ready)
         setupButton.visibility = View.GONE
     }
 

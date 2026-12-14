@@ -6,6 +6,7 @@
     <!-- Main screen -->
     <string name="state_on">Sensor Switch is on</string>
     <string name="state_off">Sensor Switch is off</string>
+    <string name="status_ready">Shizuku is connected</string>
     <string name="status_not_running">Shizuku is not running. Start Shizuku, then come back.</string>
     <string name="status_need_permission">Shizuku permission is required.</string>
     <string name="open_shizuku">Open Shizuku</string>
@@ -126,6 +127,5 @@
     <string name="notif_prompt_yes">Turn on</string>
     <string name="notif_prompt_settings">Open Settings</string>
     <string name="notif_prompt_no">Not now</string>
-    <string name="timer_remaining">Turns off in %s</string>
     <string name="timer_reset_toast">Timer set to Never because notifications are off</string>
 </resources>
