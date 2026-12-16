@@ -18,8 +18,13 @@
 
 package privacy.sensorswitch
 
+import android.app.ActivityManager
+import android.os.Binder
 import android.os.IBinder
+import android.os.Parcel
+import java.lang.reflect.InvocationHandler
 import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Proxy
 import kotlin.system.exitProcess
 
 /**
@@ -40,6 +45,136 @@ class SensorUserService : ISensorService.Stub() {
     }
 
     override fun lastError(): String = error
+
+    // ----- Which app is in the foreground: Android's task stack listener, no polling -----
+
+    private var callback: IForegroundListener? = null
+    private var stackListenerRegistered = false
+    private var lastPackage: String? = null
+    private var taskManager: Any? = null
+
+    override fun setForegroundListener(listener: IForegroundListener?): String {
+        synchronized(this) {
+            callback = listener
+            lastPackage = null
+        }
+        if (listener == null) return ""
+        try {
+            listener.asBinder().linkToDeath(
+                IBinder.DeathRecipient {
+                    synchronized(this) {
+                        if (callback?.asBinder() === listener.asBinder()) callback = null
+                    }
+                },
+                0
+            )
+        } catch (t: Throwable) {
+            // The app is already gone. Nothing to tell.
+        }
+        if (!stackListenerRegistered) {
+            val problem = registerStackListener()
+            if (problem != null) return problem
+            stackListenerRegistered = true
+        }
+        publishForeground() // tell the current app right away
+        return ""
+    }
+
+    /** Returns null when the listener is registered, otherwise the reason it could not be. */
+    private fun registerStackListener(): String? = try {
+        val manager = taskManager()
+        val listenerClass = Class.forName("android.app.ITaskStackListener")
+
+        // ITaskStackListener is a one-way Binder interface. Any call on it means the task stack
+        // changed, so look again at which app is on top. The details of the call do not matter.
+        val binder = object : Binder() {
+            override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
+                if (code in IBinder.FIRST_CALL_TRANSACTION..IBinder.LAST_CALL_TRANSACTION) {
+                    publishForeground()
+                    return true
+                }
+                return super.onTransact(code, data, reply, flags)
+            }
+        }
+        val listener = Proxy.newProxyInstance(
+            SensorUserService::class.java.classLoader,
+            arrayOf(listenerClass),
+            InvocationHandler { self, method, args ->
+                when (method.name) {
+                    "asBinder" -> binder
+                    "hashCode" -> System.identityHashCode(self)
+                    "equals" -> self === args?.firstOrNull()
+                    "toString" -> "TaskStackListener"
+                    else -> null
+                }
+            }
+        )
+        manager.javaClass.getMethod("registerTaskStackListener", listenerClass).invoke(manager, listener)
+        null
+    } catch (t: Throwable) {
+        describe("Could not register the task stack listener", t)
+    }
+
+    /** Looks up which app is on top and, if it changed, tells the app. */
+    private fun publishForeground() {
+        if (synchronized(this) { callback } == null) return
+        val top = topPackage() ?: return
+        val target = synchronized(this) {
+            if (top == lastPackage) null else {
+                lastPackage = top
+                callback
+            }
+        } ?: return
+        try {
+            target.onForegroundChanged(top)
+        } catch (t: Throwable) {
+            note("foreground callback failed", t)
+        }
+    }
+
+    /** The package of the most recently used task, which is the one on screen. */
+    private fun topPackage(): String? = try {
+        val manager = taskManager()
+        // The number of parameters differs between Android versions: getTasks(max),
+        // getTasks(max, flags), getTasks(max, visibleOnly, keepExtras) and one more with a display id.
+        val method = manager.javaClass.methods
+            .filter { it.name == "getTasks" }
+            .maxByOrNull { it.parameterTypes.size }
+            ?: throw NoSuchMethodException("getTasks")
+        val intType = Int::class.javaPrimitiveType
+        val booleanType = Boolean::class.javaPrimitiveType
+        var ints = 0
+        val arguments = method.parameterTypes.map { type ->
+            when (type) {
+                intType -> if (ints++ == 0) 1 else 0 // how many tasks, then flags / display id
+                booleanType -> false
+                else -> null
+            }
+        }.toTypedArray()
+        val tasks = method.invoke(manager, *arguments) as? List<*>
+        val info = tasks?.firstOrNull() as? ActivityManager.RunningTaskInfo
+        (info?.topActivity ?: info?.baseActivity)?.packageName
+    } catch (t: Throwable) {
+        note("could not read the top task", t)
+        null
+    }
+
+    private fun taskManager(): Any {
+        taskManager?.let { return it }
+        // Android 10 and newer have ActivityTaskManager. Before that it was ActivityManager.
+        val found = try {
+            Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)
+        } catch (t: Throwable) {
+            Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null)
+        } ?: throw IllegalStateException("no task manager service")
+        taskManager = found
+        return found
+    }
+
+    private fun describe(what: String, t: Throwable): String {
+        val cause = if (t is InvocationTargetException) t.targetException ?: t else t
+        return "$what: ${cause.javaClass.simpleName}: ${cause.message}"
+    }
 
     override fun isRestricted(): Boolean = privacyEnabled() ?: sensorServiceRestricted()
 

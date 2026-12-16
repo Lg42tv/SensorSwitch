@@ -55,7 +55,7 @@ object ShizukuClient {
         )
             .daemon(false)
             .processNameSuffix("sensors")
-            .version(1)
+            .version(3)
 
         return withTimeout(8_000) {
             suspendCancellableCoroutine { cont ->
@@ -77,13 +77,37 @@ object ShizukuClient {
         }
     }
 
-    /** True when sensors are currently turned off. */
-    suspend fun isSensorsOff(context: Context): Boolean =
-        connect(context.applicationContext).isRestricted
+    /**
+     * True when Sensor Switch is on. That includes the moments when it is paused because an
+     * allowed app is open: the sensors are allowed then, but Sensor Switch is still on.
+     */
+    suspend fun isSensorsOff(context: Context): Boolean {
+        val app = context.applicationContext
+        return connect(app).isRestricted || SensorState.suspended(app)
+    }
 
-    /** Turns sensors off/on and returns the resulting "off" state. */
-    suspend fun setSensorsOff(context: Context, off: Boolean): Boolean =
+    /** Turns sensors off/on and returns the resulting "off" state. A manual change ends any pause. */
+    suspend fun setSensorsOff(context: Context, off: Boolean): Boolean {
+        val app = context.applicationContext
+        SensorState.setSuspended(app, false)
+        return connect(app).setRestricted(off)
+    }
+
+    /** For the allowed-apps watcher: changes the real state without touching the paused flag. */
+    suspend fun setSensorsOffRaw(context: Context, off: Boolean): Boolean =
         connect(context.applicationContext).setRestricted(off)
+
+    /**
+     * Asks the privileged service to tell [listener] which app is in the foreground (null stops it).
+     * Returns the service that was used and "" if it works, or the reason it does not.
+     */
+    suspend fun setForegroundListener(
+        context: Context,
+        listener: IForegroundListener?
+    ): Pair<ISensorService, String> {
+        val service = connect(context.applicationContext)
+        return service to service.setForegroundListener(listener)
+    }
 
     /** Details about the last failure inside the privileged service. */
     suspend fun lastError(context: Context): String =

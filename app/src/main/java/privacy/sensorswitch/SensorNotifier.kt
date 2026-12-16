@@ -47,6 +47,7 @@ object SensorNotifier {
         if (off && !wasOff) AutoOff.schedule(context)
         else if (!off) AutoOff.cancel(context)
         else AutoOff.resumeIfNeeded(context) // stays on: restart the timer if it died (force stop)
+        AppWatch.sync(context) // the allowed-apps watcher runs only while Sensor Switch is on
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
 
         if (!off) {
@@ -88,12 +89,14 @@ object SensorNotifier {
         val tapLine = context.getString(
             if (tapTurnsOff) R.string.notif_text_tap_off else R.string.notif_text_open
         )
+        val pausedLine = if (SensorState.suspended(context)) context.getString(R.string.notif_paused) else null
         val timeLine = AutoOff.remainingText(context) // null when no timer is running
+        val lines = listOfNotNull(pausedLine, timeLine)
 
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tile_on)
             .setContentTitle(context.getString(R.string.notif_title))
-            .setContentText(timeLine ?: tapLine)
+            .setContentText(lines.firstOrNull() ?: tapLine)
             .setContentIntent(if (tapTurnsOff) turnOff else open)
             .setDeleteIntent(dismissed)
             .setOngoing(true)
@@ -101,8 +104,8 @@ object SensorNotifier {
             .setShowWhen(false)
             .setCategory(Notification.CATEGORY_STATUS)
 
-        if (timeLine != null) {
-            builder.setStyle(Notification.BigTextStyle().bigText(timeLine + "\n" + tapLine))
+        if (lines.isNotEmpty()) {
+            builder.setStyle(Notification.BigTextStyle().bigText((lines + tapLine).joinToString("\n")))
         }
 
         if (!tapTurnsOff) {

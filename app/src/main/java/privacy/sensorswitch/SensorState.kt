@@ -29,6 +29,8 @@ object SensorState {
     private const val KEY_AUTO_OFF_MINUTES = "auto_off_minutes"
     private const val KEY_START_ON_BOOT = "start_on_boot"
     private const val KEY_AUTOMATION = "automation_enabled"
+    private const val KEY_ALLOWED_APPS = "allowed_apps"
+    private const val KEY_SUSPENDED = "apps_suspended"
 
     /** Lets a screen react when the state changes from somewhere else (notification, widget, tile). */
     fun addListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
@@ -84,5 +86,26 @@ object SensorState {
     fun setAutomationEnabled(context: Context, value: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_AUTOMATION, value).apply()
+    }
+
+    /** Apps that may use the sensors while they are open, even when Sensor Switch is on. */
+    fun allowedApps(context: Context): Set<String> =
+        HashSet(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getStringSet(KEY_ALLOWED_APPS, emptySet()) ?: emptySet()
+        )
+
+    fun setAllowedApps(context: Context, apps: Set<String>) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putStringSet(KEY_ALLOWED_APPS, HashSet(apps)).apply()
+    }
+
+    /** True while Sensor Switch is paused (sensors allowed) because an allowed app is open. */
+    fun suspended(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SUSPENDED, false)
+
+    fun setSuspended(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_SUSPENDED, value).apply()
     }
 }

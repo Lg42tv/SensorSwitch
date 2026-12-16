@@ -45,6 +45,7 @@ Works on Android 8.0 and newer.
 
 **Automatic**
 
+- Allowed apps: pick apps from a list. While one of them is open, the sensors are allowed. When you leave it, Sensor Switch turns back on.
 - Turn off automatically: pick a time or enter your own, and Sensor Switch turns itself off again.
 - Start on boot: after a restart, turns Sensor Switch back on once Shizuku is running.
 - Automation: other apps (Tasker, Automate, adb) can turn Sensor Switch on or off with an intent.

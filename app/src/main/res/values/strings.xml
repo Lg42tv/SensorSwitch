@@ -139,4 +139,17 @@
     <string name="shortcut_off_long">Turn Sensor Switch off</string>
     <string name="shortcut_toggle_short">Toggle</string>
     <string name="shortcut_toggle_long">Toggle Sensor Switch</string>
+
+    <!-- Allowed apps -->
+    <string name="apps_title">Allowed apps</string>
+    <string name="apps_none">None selected</string>
+    <string name="apps_selected">%d selected</string>
+    <string name="apps_caption">While one of these apps is open, sensors are allowed. When you leave it, Sensor Switch turns back on. This only works while Sensor Switch is on.</string>
+    <string name="apps_show_system">Show system apps</string>
+    <string name="apps_loading">Loading apps\u2026</string>
+    <string name="apps_empty">No apps found</string>
+    <string name="notif_paused">Paused while an allowed app is open</string>
+    <string name="apps_unsupported_channel">Allowed apps problem</string>
+    <string name="apps_unsupported_title">Allowed apps does not work on this phone</string>
+    <string name="apps_unsupported_text">Android did not let Sensor Switch see which app is open. %s</string>
 </resources>

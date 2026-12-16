@@ -80,6 +80,7 @@ class MainActivity : AppCompatActivity() {
         Shizuku.addBinderDeadListener(binderDead)
         Shizuku.addRequestPermissionResultListener(permissionListener)
 
+        AllowedAppsSection(this)
         setupSettingsButton()
         setupAddButtons()
 

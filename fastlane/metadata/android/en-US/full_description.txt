@@ -1,11 +1,12 @@
 Cuts off your camera, microphone and every other sensor with one tap.
 
-While Sensor Switch is on, apps can't use the camera, they record only silence from the microphone, and motion, orientation and light sensors stop reporting data. It is the same thing as "Sensors off" in Developer options, but one tap away.
+While Sensor Switch is on, apps can't use the camera, they record only silence from the microphone, and motion, orientation and light sensors stop reporting data. It is the same thing as "Sensors off" in Developer options, but Xiaomi removed it.
 
 • Quick Settings tile
 • Home screen widget, resizable, shows On or Off
 • Status bar icon while Sensor Switch is on
 • Tap the notification to turn it off again
+• Allowed apps: choose apps that can use the sensors while they are open
 • Turn off automatically after a time you choose
 • Start on boot: turns it back on after a restart, once Shizuku is running
 • Launcher shortcuts and intents for automation apps such as Tasker
