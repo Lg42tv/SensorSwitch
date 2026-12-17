@@ -63,34 +63,13 @@
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:visibility="gone" />
 
-        <!-- Shizuku setup: only shown while something is missing -->
-        <TextView
-            android:id="@+id/title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="30sp"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/setupButton"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="20sp"
-            android:layout_marginLeft="20sp"
-            android:layout_marginTop="16sp"
-            android:layout_marginEnd="20sp"
-            android:layout_marginRight="20sp"
-            android:minHeight="48dp"
-            android:visibility="gone" />
-
-        <!-- Allowed apps: sensors are allowed while one of them is open. Collapsed by default. -->
+        <!-- Allowed apps: sensors are allowed while one of them is open. Collapsed by default.
+             Open, it takes the free room down to the add buttons and the list scrolls inside it. -->
         <LinearLayout
             android:id="@+id/appsCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24sp"
+            android:layout_marginTop="16sp"
             android:background="@drawable/stats_bg"
             android:orientation="vertical">
 
@@ -102,29 +81,29 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:minHeight="64dp"
+                android:minHeight="56dp"
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
                 android:paddingEnd="12dp">
 
-                <LinearLayout
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:text="@string/apps_title"
+                    android:textAppearance="?attr/textAppearanceTitleMedium" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/apps_title"
-                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+                <TextView
+                    android:id="@+id/appsSummary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginLeft="12dp"
+                    android:textAppearance="?attr/textAppearanceBodyMedium" />
 
-                    <TextView
-                        android:id="@+id/appsSummary"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodyMedium" />
-                </LinearLayout>
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
 
                 <ImageView
                     android:id="@+id/appsChevron"
@@ -136,7 +115,8 @@
             <LinearLayout
                 android:id="@+id/appsBody"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:orientation="vertical"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
@@ -166,15 +146,50 @@
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:visibility="gone" />
 
-                <LinearLayout
-                    android:id="@+id/appsList"
+                <!-- The list scrolls by itself, so the card never grows past the add buttons -->
+                <ScrollView
+                    android:id="@+id/appsScroll"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
+                    android:layout_height="0dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_weight="1"
+                    android:overScrollMode="ifContentScrolls"
+                    android:scrollbars="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/appsList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </ScrollView>
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Shizuku setup: only shown while something is missing -->
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:layout_marginTop="30sp"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/setupButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20sp"
+            android:layout_marginLeft="20sp"
+            android:layout_marginTop="16sp"
+            android:layout_marginEnd="20sp"
+            android:layout_marginRight="20sp"
+            android:minHeight="48dp"
+            android:visibility="gone" />
+
         <Space
+            android:id="@+id/middleSpace"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1" />

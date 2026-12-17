@@ -209,7 +209,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun showState(off: Boolean) {
         setToggle(off)
-        statusText.text = "" // the line above the toggle is only used for setup problems
+        statusText.text = ""
+        statusText.visibility = View.GONE // the status line is only used for setup problems
         setupButton.visibility = View.GONE
     }
 
@@ -225,6 +226,7 @@ class MainActivity : AppCompatActivity() {
                     SensorWidgetProvider.updateAll(applicationContext, off)
                 } catch (t: Throwable) {
                     statusText.setText(R.string.tile_error)
+                    statusText.visibility = View.VISIBLE
                 }
             }
         }
@@ -233,6 +235,7 @@ class MainActivity : AppCompatActivity() {
     private fun showSetup(messageRes: Int, buttonRes: Int) {
         setToggle(false)
         statusText.setText(messageRes)
+        statusText.visibility = View.VISIBLE
         setupButton.setText(buttonRes)
         setupButton.visibility = View.VISIBLE
     }
