@@ -24,7 +24,6 @@ import android.os.IBinder
 import android.os.Parcel
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.InvocationTargetException
-import java.lang.reflect.Proxy
 import kotlin.system.exitProcess
 
 /**
@@ -96,7 +95,7 @@ class SensorUserService : ISensorService.Stub() {
                 return super.onTransact(code, data, reply, flags)
             }
         }
-        val listener = Proxy.newProxyInstance(
+        val listener = java.lang.reflect.Proxy.newProxyInstance(
             SensorUserService::class.java.classLoader,
             arrayOf(listenerClass),
             InvocationHandler { self, method, args ->
