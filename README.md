@@ -1,3 +1,9 @@
+<h1 align="center">Sensor Switch</h1>
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" width="130">
+</p>
+
 ## Overview
 
 Sensor Switch cuts off the camera, the microphone and every other sensor with one tap. While it is on, apps cannot use the camera, they record only silence from the microphone, and motion, orientation and light sensors stop reporting data. It is the same thing as the "Sensors off" option in Developer options, but Xiaomi removed it to spy on you. It uses [Shizuku](https://shizuku.rikka.app/) to get the access it needs.
@@ -5,10 +11,6 @@ Sensor Switch cuts off the camera, the microphone and every other sensor with on
 Works on Android 8.0 and newer.
 
 <br>
-
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" width="130">
-</p>
 
   <table align="center">
   <tr>
@@ -18,6 +20,7 @@ Works on Android 8.0 and newer.
 </table>
 
 ## Download
+
 [<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="70" width="200">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Lg42tv/SensorSwitch)
 <p align="left">
   <a href="https://github.com/lg42tv/sensorswitch/releases/latest">

@@ -26,7 +26,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -52,7 +51,6 @@ internal class AllowedAppsSection(private val activity: AppCompatActivity) {
 
     private val card: View = activity.findViewById(R.id.appsCard)
     private val spacer: View = activity.findViewById(R.id.middleSpace)
-    private val scroll: ScrollView = activity.findViewById(R.id.appsScroll)
     private val header: View = activity.findViewById(R.id.appsHeader)
     private val summary: TextView = activity.findViewById(R.id.appsSummary)
     private val chevron: ImageView = activity.findViewById(R.id.appsChevron)
@@ -68,11 +66,6 @@ internal class AllowedAppsSection(private val activity: AppCompatActivity) {
         chevron.setImageResource(R.drawable.ic_chevron_right)
         header.setOnClickListener { toggle() }
         systemSwitch.setOnCheckedChangeListener { _, _ -> render() }
-        // The list sits inside the screen's own scroll view: let the list take the touch while it is used
-        scroll.setOnTouchListener { view, _ ->
-            view.parent.requestDisallowInterceptTouchEvent(true)
-            false
-        }
         updateSummary()
     }
 
