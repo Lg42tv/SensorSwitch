@@ -31,6 +31,7 @@ object SensorState {
     private const val KEY_AUTOMATION = "automation_enabled"
     private const val KEY_ALLOWED_APPS = "allowed_apps"
     private const val KEY_SUSPENDED = "apps_suspended"
+    private const val KEY_SHOW_SYSTEM_APPS = "show_system_apps"
 
     /** Lets a screen react when the state changes from somewhere else (notification, widget, tile). */
     fun addListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
@@ -107,5 +108,14 @@ object SensorState {
     fun setSuspended(context: Context, value: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_SUSPENDED, value).apply()
+    }
+
+    /** Whether the allowed apps list also shows system apps. */
+    fun showSystemApps(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_SYSTEM_APPS, false)
+
+    fun setShowSystemApps(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_SHOW_SYSTEM_APPS, value).apply()
     }
 }

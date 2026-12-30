@@ -21,9 +21,13 @@ package privacy.sensorswitch
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.drawable.Drawable
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -58,6 +62,7 @@ internal class AllowedAppsSection(private val activity: AppCompatActivity) {
     private val status: TextView = activity.findViewById(R.id.appsStatus)
     private val list: LinearLayout = activity.findViewById(R.id.appsList)
     private val systemSwitch: MaterialSwitch = activity.findViewById(R.id.appsSystemSwitch)
+    private val search: EditText = activity.findViewById(R.id.appsSearch)
 
     private var apps: List<AppEntry>? = null
     private var loading = false
@@ -65,7 +70,20 @@ internal class AllowedAppsSection(private val activity: AppCompatActivity) {
     init {
         chevron.setImageResource(R.drawable.ic_chevron_right)
         header.setOnClickListener { toggle() }
-        systemSwitch.setOnCheckedChangeListener { _, _ -> render() }
+        systemSwitch.isChecked = SensorState.showSystemApps(activity)
+        systemSwitch.setOnCheckedChangeListener { _, checked ->
+            SensorState.setShowSystemApps(activity, checked)
+            render()
+        }
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = render()
+        })
+        search.setOnEditorActionListener { view, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) view.clearFocus()
+            false
+        }
         updateSummary()
     }
 
@@ -115,7 +133,12 @@ internal class AllowedAppsSection(private val activity: AppCompatActivity) {
     private fun render() {
         val all = apps ?: return
         list.removeAllViews()
+        val query = search.text.toString().trim()
         val shown = all.filter { systemSwitch.isChecked || !it.system }
+            .filter {
+                query.isEmpty() || it.label.contains(query, ignoreCase = true) ||
+                    it.packageName.contains(query, ignoreCase = true)
+            }
         status.setText(R.string.apps_empty)
         status.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
 

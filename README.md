@@ -12,12 +12,11 @@ Works on Android 8.0 and newer.
 
 <br>
 
-  <table align="center">
-  <tr>
-    <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="150"></td>
-    <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="150"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%">
+</p>
+
 
 ## Download
 
