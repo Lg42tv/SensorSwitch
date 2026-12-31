@@ -4,6 +4,11 @@
     <string name="ok">OK</string>
 
     <!-- Main screen -->
+    <string name="hero_on_desc">Sensors are blocked</string>
+    <string name="hero_off_desc">Sensors are working</string>
+    <string name="action_turn_on">Turn on</string>
+    <string name="action_turn_off">Turn off</string>
+    <string name="shizuku_ready">Shizuku ready</string>
     <string name="state_on">Sensor Switch is on</string>
     <string name="state_off">Sensor Switch is off</string>
     <string name="status_not_running">Shizuku is not running. Start Shizuku, then come back.</string>

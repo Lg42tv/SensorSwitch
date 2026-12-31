@@ -22,6 +22,7 @@ import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -36,6 +37,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
@@ -46,6 +49,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var toggle: MaterialButton
     private lateinit var setupButton: MaterialButton
     private lateinit var timerText: TextView
+    private lateinit var heroCard: MaterialCardView
+    private lateinit var heroIcon: ImageView
+    private lateinit var heroState: TextView
+    private lateinit var heroDesc: TextView
+    private lateinit var shizukuChip: TextView
     private val timerHandler = Handler(Looper.getMainLooper())
     private var appliedTheme = 0
     private var syncing = false
@@ -75,11 +83,17 @@ class MainActivity : AppCompatActivity() {
         toggle = findViewById(R.id.sensorToggle)
         setupButton = findViewById(R.id.setupButton)
         timerText = findViewById(R.id.timerRemaining)
+        heroCard = findViewById(R.id.heroCard)
+        heroIcon = findViewById(R.id.heroIcon)
+        heroState = findViewById(R.id.heroState)
+        heroDesc = findViewById(R.id.heroDesc)
+        shizukuChip = findViewById(R.id.shizukuChip)
 
         Shizuku.addBinderReceivedListenerSticky(binderReceived)
         Shizuku.addBinderDeadListener(binderDead)
         Shizuku.addRequestPermissionResultListener(permissionListener)
 
+        showHero(false)
         AllowedAppsSection(this)
         setupSettingsButton()
         setupAddButtons()
@@ -204,7 +218,41 @@ class MainActivity : AppCompatActivity() {
         syncing = true
         toggle.isChecked = checked
         syncing = false
-        toggle.setText(if (checked) R.string.state_on else R.string.state_off)
+        toggle.setText(if (checked) R.string.action_turn_off else R.string.action_turn_on)
+        showHero(checked)
+    }
+
+    /**
+     * The status card. On (sensors blocked): primary color, slashed icon. Off: grey card, plain icon.
+     * The icons are the same ones the Quick Settings tile uses.
+     */
+    private fun showHero(on: Boolean) {
+        val bgAttr = if (on) com.google.android.material.R.attr.colorPrimary
+        else com.google.android.material.R.attr.colorSurfaceContainerHighest
+        val fgAttr = if (on) com.google.android.material.R.attr.colorOnPrimary
+        else com.google.android.material.R.attr.colorOnSurface
+        val bg = MaterialColors.getColor(this, bgAttr, 0xFF3D5F90.toInt())
+        val fg = MaterialColors.getColor(this, fgAttr, 0xFFFFFFFF.toInt())
+        // The button swaps the card's colors so it stands out from it
+        val btnBg = if (on) fg else MaterialColors.getColor(
+            this, com.google.android.material.R.attr.colorPrimary, 0xFF3D5F90.toInt()
+        )
+        val btnFg = if (on) bg else MaterialColors.getColor(
+            this, com.google.android.material.R.attr.colorOnPrimary, 0xFFFFFFFF.toInt()
+        )
+
+        heroCard.setCardBackgroundColor(bg)
+        heroIcon.setImageResource(if (on) R.drawable.ic_tile_on else R.drawable.ic_tile_off)
+        heroIcon.imageTintList = ColorStateList.valueOf(fg)
+        heroState.setText(if (on) R.string.tile_on else R.string.tile_off)
+        heroState.setTextColor(fg)
+        heroDesc.setText(if (on) R.string.hero_on_desc else R.string.hero_off_desc)
+        heroDesc.setTextColor(fg)
+        timerText.setTextColor(fg)
+        timerText.compoundDrawableTintList = ColorStateList.valueOf(fg)
+        shizukuChip.setTextColor(fg)
+        toggle.backgroundTintList = ColorStateList.valueOf(btnBg)
+        toggle.setTextColor(btnFg)
     }
 
     private fun showState(off: Boolean) {
@@ -212,6 +260,7 @@ class MainActivity : AppCompatActivity() {
         statusText.text = ""
         statusText.visibility = View.GONE // the status line is only used for setup problems
         setupButton.visibility = View.GONE
+        shizukuChip.visibility = View.VISIBLE
     }
 
     private fun refresh() {
@@ -234,6 +283,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showSetup(messageRes: Int, buttonRes: Int) {
         setToggle(false)
+        shizukuChip.visibility = View.GONE
         statusText.setText(messageRes)
         statusText.visibility = View.VISIBLE
         setupButton.setText(buttonRes)

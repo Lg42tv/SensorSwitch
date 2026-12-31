@@ -9,58 +9,145 @@
         android:id="@+id/verticalLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="50sp"
-        android:layout_marginLeft="50sp"
-        android:layout_marginTop="20sp"
-        android:layout_marginEnd="50sp"
-        android:layout_marginRight="50sp"
-        android:layout_marginBottom="30sp"
+        android:layout_marginStart="20dp"
+        android:layout_marginLeft="20dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginRight="20dp"
+        android:layout_marginBottom="20dp"
         android:orientation="vertical">
-
-        <ImageButton
-            android:id="@+id/settingsButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="end"
-            android:layout_marginEnd="-12dp"
-            android:layout_marginRight="-12dp"
-            android:background="?android:attr/selectableItemBackground"
-            android:contentDescription="@string/more_options"
-            android:scaleType="center" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="40sp"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/sensorToggle"
-                style="@style/Widget.Material3.Button"
-                android:layout_width="match_parent"
-                android:layout_height="72dp"
-                android:checkable="true"
-                android:checked="false"
-                android:saveEnabled="false"
-                android:text="@string/state_off"
-                android:textColor="@color/toggle_text"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/toggle_bg"
-                app:cornerRadius="28dp" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/app_name"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/settingsButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="-12dp"
+                android:layout_marginRight="-12dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:contentDescription="@string/more_options"
+                android:scaleType="center" />
         </LinearLayout>
 
-        <!-- Time left on the auto turn off timer: only shown while a timer runs -->
-        <TextView
-            android:id="@+id/timerRemaining"
+        <!-- Status card: icon and state, timer and Shizuku chips, and the toggle button.
+             The colors are set in MainActivity (primary when on, grey when off). -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/heroCard"
+            style="@style/Widget.Material3.CardView.Filled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16sp"
-            android:drawablePadding="8dp"
-            android:drawableStart="@drawable/ic_timer"
-            android:gravity="center_vertical"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:visibility="gone" />
+            android:layout_marginTop="12dp"
+            app:cardCornerRadius="28dp"
+            app:cardElevation="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/heroIcon"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:importantForAccessibility="no" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginLeft="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/heroState"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceHeadlineLarge"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/heroDesc"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <!-- Time left on the auto turn off timer: only shown while a timer runs -->
+                    <TextView
+                        android:id="@+id/timerRemaining"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginRight="8dp"
+                        android:background="@drawable/hero_chip_bg"
+                        android:drawablePadding="6dp"
+                        android:drawableStart="@drawable/ic_timer"
+                        android:drawableTint="?attr/colorOnPrimary"
+                        android:gravity="center_vertical"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="12dp"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/shizukuChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/hero_chip_bg"
+                        android:drawablePadding="8dp"
+                        android:drawableStart="@drawable/hero_dot"
+                        android:gravity="center_vertical"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="@string/shizuku_ready"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/sensorToggle"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="16dp"
+                    android:checkable="true"
+                    android:checked="false"
+                    android:saveEnabled="false"
+                    android:text="@string/action_turn_on"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="22dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Allowed apps: sensors are allowed while one of them is open. Collapsed by default.
              Open, it takes the free room down to the add buttons and the list scrolls inside it. -->
@@ -68,7 +155,7 @@
             android:id="@+id/appsCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16sp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/stats_bg"
             android:orientation="vertical">
 
@@ -189,7 +276,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone"
-            android:layout_marginTop="30sp"
+            android:layout_marginTop="16dp"
             android:textAppearance="?attr/textAppearanceHeadlineSmall"
             android:textStyle="bold" />
 
@@ -198,11 +285,7 @@
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20sp"
-            android:layout_marginLeft="20sp"
-            android:layout_marginTop="16sp"
-            android:layout_marginEnd="20sp"
-            android:layout_marginRight="20sp"
+            android:layout_marginTop="12dp"
             android:minHeight="48dp"
             android:visibility="gone" />
 
@@ -212,31 +295,36 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/addTileButton"
-            style="@style/Widget.Material3.Button.TonalButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20sp"
-            android:layout_marginLeft="20sp"
-            android:layout_marginTop="30sp"
-            android:layout_marginEnd="20sp"
-            android:layout_marginRight="20sp"
-            android:minHeight="48dp"
-            android:text="@string/add_tile" />
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/addWidgetButton"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="20sp"
-            android:layout_marginLeft="20sp"
-            android:layout_marginTop="8sp"
-            android:layout_marginEnd="20sp"
-            android:layout_marginRight="20sp"
-            android:minHeight="48dp"
-            android:text="@string/add_widget" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/addTileButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:minHeight="56dp"
+                android:text="@string/add_tile"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/addWidgetButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:minHeight="56dp"
+                android:text="@string/add_widget"
+                android:textSize="13sp" />
+        </LinearLayout>
 
     </LinearLayout>
 </FrameLayout>
