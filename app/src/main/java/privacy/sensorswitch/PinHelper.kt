@@ -80,6 +80,11 @@ internal object PinHelper {
                 activity.mainExecutor,
                 Consumer { result ->
                     // 0 = user said no, 1 = already added, 2 = added, 1000 and up = error
+                    if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED ||
+                        result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED
+                    ) {
+                        SensorState.setTileAdded(activity, true)
+                    }
                     when {
                         result == null || result < 0 || result >= 1000 ->
                             showInstructions(

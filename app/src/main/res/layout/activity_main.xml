@@ -99,29 +99,13 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
-                    <!-- Time left on the auto turn off timer: only shown while a timer runs -->
-                    <TextView
-                        android:id="@+id/timerRemaining"
-                        android:layout_width="wrap_content"
-                        android:layout_height="32dp"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginEnd="8dp"
-                        android:layout_marginRight="8dp"
-                        android:background="@drawable/hero_chip_bg"
-                        android:drawablePadding="6dp"
-                        android:drawableStart="@drawable/ic_timer"
-                        android:drawableTint="?attr/colorOnPrimary"
-                        android:gravity="center_vertical"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="12dp"
-                        android:textAppearance="?attr/textAppearanceLabelLarge"
-                        android:visibility="gone" />
-
                     <TextView
                         android:id="@+id/shizukuChip"
                         android:layout_width="wrap_content"
                         android:layout_height="32dp"
                         android:layout_marginTop="12dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginRight="8dp"
                         android:background="@drawable/hero_chip_bg"
                         android:drawablePadding="8dp"
                         android:drawableStart="@drawable/hero_dot"
@@ -129,6 +113,22 @@
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
                         android:text="@string/shizuku_ready"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:visibility="gone" />
+
+                    <!-- Time left on the auto turn off timer: only shown while a timer runs -->
+                    <TextView
+                        android:id="@+id/timerRemaining"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/hero_chip_bg"
+                        android:drawablePadding="6dp"
+                        android:drawableStart="@drawable/ic_timer"
+                        android:drawableTint="?attr/colorOnPrimary"
+                        android:gravity="center_vertical"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="12dp"
                         android:textAppearance="?attr/textAppearanceLabelLarge"
                         android:visibility="gone" />
                 </LinearLayout>
@@ -191,6 +191,16 @@
                     android:layout_height="0dp"
                     android:layout_weight="1" />
 
+                <ImageButton
+                    android:id="@+id/appsInfo"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/apps_info_description"
+                    android:src="@drawable/ic_info"
+                    android:tint="?attr/colorPrimary"
+                    android:visibility="gone" />
+
                 <ImageView
                     android:id="@+id/appsChevron"
                     android:layout_width="24dp"
@@ -209,39 +219,42 @@
                 android:paddingBottom="12dp"
                 android:visibility="gone">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/apps_caption"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/appsSystemSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:minHeight="48dp"
-                    android:saveEnabled="false"
-                    android:text="@string/apps_show_system" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:hint="@string/apps_search_hint"
-                    app:endIconMode="clear_text"
-                    app:startIconDrawable="@drawable/ic_search">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/appsSearch"
-                        android:layout_width="match_parent"
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:imeOptions="actionSearch"
-                        android:inputType="text"
-                        android:maxLines="1"
-                        android:saveEnabled="false" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_weight="1"
+                        android:hint="@string/apps_search_hint"
+                        app:endIconMode="clear_text"
+                        app:startIconDrawable="@drawable/ic_search">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/appsSearch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:imeOptions="actionSearch"
+                            android:inputType="text"
+                            android:maxLines="1"
+                            android:saveEnabled="false" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/appsSystemChip"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginLeft="8dp"
+                        android:checkable="true"
+                        android:saveEnabled="false"
+                        android:text="@string/apps_system_chip" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/appsStatus"
@@ -296,9 +309,11 @@
             android:layout_weight="1" />
 
         <LinearLayout
+            android:id="@+id/addRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:gravity="center_horizontal"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton

@@ -25,6 +25,7 @@ import android.content.SharedPreferences
 object SensorState {
     private const val PREFS = "settings"
     const val KEY_OFF = "sensors_off"
+    const val KEY_TILE_ADDED = "tile_added"
     private const val KEY_TAP_TURNS_OFF = "notification_tap_turns_off"
     private const val KEY_AUTO_OFF_MINUTES = "auto_off_minutes"
     private const val KEY_START_ON_BOOT = "start_on_boot"
@@ -117,5 +118,17 @@ object SensorState {
     fun setShowSystemApps(context: Context, value: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_SHOW_SYSTEM_APPS, value).apply()
+    }
+
+    /**
+     * Whether the Quick Settings tile is added. Android has no way to ask, so the tile service
+     * records it (added, removed, or shown while the panel is open).
+     */
+    fun tileAdded(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_TILE_ADDED, false)
+
+    fun setTileAdded(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_TILE_ADDED, value).apply()
     }
 }

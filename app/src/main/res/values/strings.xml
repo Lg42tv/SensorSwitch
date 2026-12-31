@@ -150,7 +150,8 @@
     <string name="apps_none">None selected</string>
     <string name="apps_selected">%d selected</string>
     <string name="apps_caption">While one of these apps is open, sensors are allowed. When you leave it, Sensor Switch turns back on. This only works while Sensor Switch is on.</string>
-    <string name="apps_show_system">Show system apps</string>
+    <string name="apps_system_chip">System apps</string>
+    <string name="apps_info_description">About allowed apps</string>
     <string name="apps_search_hint">Search apps</string>
     <string name="apps_loading">Loading apps\u2026</string>
     <string name="apps_empty">No apps found</string>

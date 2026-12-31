@@ -29,12 +29,16 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -54,6 +58,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var heroState: TextView
     private lateinit var heroDesc: TextView
     private lateinit var shizukuChip: TextView
+    private lateinit var addRow: View
+    private lateinit var addTileButton: MaterialButton
+    private lateinit var addWidgetButton: MaterialButton
+    private var keyboardOpen = false
     private val timerHandler = Handler(Looper.getMainLooper())
     private var appliedTheme = 0
     private var syncing = false
@@ -67,6 +75,8 @@ class MainActivity : AppCompatActivity() {
     private val stateListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == SensorState.KEY_OFF) {
             runOnUiThread { showState(SensorState.isOff(this)) }
+        } else if (key == SensorState.KEY_TILE_ADDED) {
+            runOnUiThread { updateAddButtons() }
         }
     }
 
@@ -150,6 +160,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateAddButtons()
         if (ThemeHelper.signature(this) != appliedTheme) {
             recreate()
             return
@@ -323,7 +334,45 @@ class MainActivity : AppCompatActivity() {
 
     // ----- Add tile / widget buttons -----
     private fun setupAddButtons() {
-        findViewById<View>(R.id.addTileButton).setOnClickListener { PinHelper.requestAddTile(this) }
-        findViewById<View>(R.id.addWidgetButton).setOnClickListener { PinHelper.requestPinWidget(this) }
+        addRow = findViewById(R.id.addRow)
+        addTileButton = findViewById(R.id.addTileButton)
+        addWidgetButton = findViewById(R.id.addWidgetButton)
+        addTileButton.setOnClickListener { PinHelper.requestAddTile(this) }
+        addWidgetButton.setOnClickListener { PinHelper.requestPinWidget(this) }
+
+        // Hide the add buttons while the keyboard is open, so the app list keeps its room
+        val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            keyboardOpen = insets.isVisible(WindowInsetsCompat.Type.ime())
+            updateAddButtons()
+            ViewCompat.onApplyWindowInsets(view, insets)
+        }
+        updateAddButtons()
+    }
+
+    /**
+     * Once the Quick Settings tile is added its button goes away and the widget button is
+     * centered at the bottom.
+     */
+    private fun updateAddButtons() {
+        val density = resources.displayMetrics.density
+        val tileAdded = SensorState.tileAdded(this)
+        addRow.visibility = if (keyboardOpen) View.GONE else View.VISIBLE
+        addTileButton.visibility = if (tileAdded) View.GONE else View.VISIBLE
+        val params = addWidgetButton.layoutParams as LinearLayout.LayoutParams
+        if (tileAdded) {
+            params.width = ViewGroup.LayoutParams.WRAP_CONTENT
+            params.weight = 0f
+            params.marginStart = 0
+            params.marginEnd = 0
+            addWidgetButton.minWidth = (240 * density).toInt()
+        } else {
+            params.width = 0
+            params.weight = 1f
+            params.marginStart = (4 * density).toInt()
+            params.marginEnd = 0
+            addWidgetButton.minWidth = 0
+        }
+        addWidgetButton.layoutParams = params
     }
 }

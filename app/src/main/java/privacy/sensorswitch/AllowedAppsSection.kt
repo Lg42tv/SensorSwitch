@@ -28,13 +28,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.checkbox.MaterialCheckBox
-import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,7 +63,8 @@ internal class AllowedAppsSection(private val activity: AppCompatActivity) {
     private val body: View = activity.findViewById(R.id.appsBody)
     private val status: TextView = activity.findViewById(R.id.appsStatus)
     private val list: LinearLayout = activity.findViewById(R.id.appsList)
-    private val systemSwitch: MaterialSwitch = activity.findViewById(R.id.appsSystemSwitch)
+    private val info: ImageButton = activity.findViewById(R.id.appsInfo)
+    private val systemChip: Chip = activity.findViewById(R.id.appsSystemChip)
     private val search: EditText = activity.findViewById(R.id.appsSearch)
 
     private var apps: List<AppEntry>? = null
@@ -70,8 +73,15 @@ internal class AllowedAppsSection(private val activity: AppCompatActivity) {
     init {
         chevron.setImageResource(R.drawable.ic_chevron_right)
         header.setOnClickListener { toggle() }
-        systemSwitch.isChecked = SensorState.showSystemApps(activity)
-        systemSwitch.setOnCheckedChangeListener { _, checked ->
+        info.setOnClickListener {
+            MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.apps_title)
+                .setMessage(R.string.apps_caption)
+                .setPositiveButton(R.string.ok, null)
+                .show()
+        }
+        systemChip.isChecked = SensorState.showSystemApps(activity)
+        systemChip.setOnCheckedChangeListener { _, checked ->
             SensorState.setShowSystemApps(activity, checked)
             render()
         }
@@ -91,6 +101,7 @@ internal class AllowedAppsSection(private val activity: AppCompatActivity) {
         val expand = body.visibility != View.VISIBLE
         body.visibility = if (expand) View.VISIBLE else View.GONE
         chevron.rotation = if (expand) 90f else 0f
+        info.visibility = if (expand) View.VISIBLE else View.GONE
         // Open: the card takes all the free room, down to the add buttons. Closed: its own height.
         val cardParams = card.layoutParams as LinearLayout.LayoutParams
         val spacerParams = spacer.layoutParams as LinearLayout.LayoutParams
@@ -134,7 +145,7 @@ internal class AllowedAppsSection(private val activity: AppCompatActivity) {
         val all = apps ?: return
         list.removeAllViews()
         val query = search.text.toString().trim()
-        val shown = all.filter { systemSwitch.isChecked || !it.system }
+        val shown = all.filter { systemChip.isChecked || !it.system }
             .filter {
                 query.isEmpty() || it.label.contains(query, ignoreCase = true) ||
                     it.packageName.contains(query, ignoreCase = true)

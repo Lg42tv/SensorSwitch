@@ -36,8 +36,20 @@ class SensorTileService : TileService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
 
+    override fun onTileAdded() {
+        super.onTileAdded()
+        SensorState.setTileAdded(applicationContext, true)
+    }
+
+    override fun onTileRemoved() {
+        super.onTileRemoved()
+        SensorState.setTileAdded(applicationContext, false)
+    }
+
     override fun onStartListening() {
         super.onStartListening()
+        // Only called while the tile is in Quick Settings, so this also covers tiles added before
+        SensorState.setTileAdded(applicationContext, true)
         refresh()
     }
 
