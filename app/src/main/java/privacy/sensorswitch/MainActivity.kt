@@ -80,6 +80,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // The timer chip follows the timer the moment it starts or stops, not on the next tick
+    private val timerListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        runOnUiThread { updateTimerText() }
+    }
+
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -103,7 +108,8 @@ class MainActivity : AppCompatActivity() {
         Shizuku.addBinderDeadListener(binderDead)
         Shizuku.addRequestPermissionResultListener(permissionListener)
 
-        showHero(false)
+        // Start from the saved state, so the card does not flash "Off" before the real state arrives
+        showState(SensorState.isOff(this))
         AllowedAppsSection(this)
         setupSettingsButton()
         setupAddButtons()
@@ -130,12 +136,14 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         SensorState.addListener(this, stateListener)
+        AutoOff.addListener(this, timerListener)
         timerHandler.post(timerTick)
     }
 
     override fun onStop() {
         timerHandler.removeCallbacks(timerTick)
         SensorState.removeListener(this, stateListener)
+        AutoOff.removeListener(this, timerListener)
         super.onStop()
     }
 
@@ -162,6 +170,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         updateAddButtons()
         if (ThemeHelper.signature(this) != appliedTheme) {
+            ThemeHelper.fade(this, close = false)
             recreate()
             return
         }
@@ -272,6 +281,8 @@ class MainActivity : AppCompatActivity() {
         statusText.visibility = View.GONE // the status line is only used for setup problems
         setupButton.visibility = View.GONE
         shizukuChip.visibility = View.VISIBLE
+        // Off: the timer chip goes at once. On: show it if a timer is already saved.
+        if (off) updateTimerText() else timerText.visibility = View.GONE
     }
 
     private fun refresh() {

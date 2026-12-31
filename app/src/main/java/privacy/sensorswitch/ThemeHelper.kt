@@ -78,6 +78,19 @@ object ThemeHelper {
     /** Changes whenever the mode or the palette changes, so screens know to recreate. */
     fun signature(context: Context): Int = get(context) * 100 + getPalette(context)
 
+    /** A short cross-fade for the next screen change, used when the theme is applied again. */
+    fun fade(activity: Activity, close: Boolean) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            activity.overrideActivityTransition(
+                if (close) Activity.OVERRIDE_TRANSITION_CLOSE else Activity.OVERRIDE_TRANSITION_OPEN,
+                android.R.anim.fade_in, android.R.anim.fade_out
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        }
+    }
+
     /** Call at the very start of onCreate(), before super.onCreate(). */
     fun apply(activity: Activity) {
         activity.setTheme(if (isNight(activity)) R.style.ThemeDark else R.style.ThemeLight)

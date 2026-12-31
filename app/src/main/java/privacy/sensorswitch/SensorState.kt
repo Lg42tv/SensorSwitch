@@ -24,6 +24,11 @@ import android.content.SharedPreferences
 /** The last known sensor state and the notification option, kept in SharedPreferences. */
 object SensorState {
     private const val PREFS = "settings"
+
+    // Live state (on/off, paused, tile added) is kept in its own file so it can be left out of
+    // backups. A restored phone must not start out believing Sensor Switch is on.
+    private const val STATE_PREFS = "state"
+    private const val KEY_MIGRATED = "migrated"
     const val KEY_OFF = "sensors_off"
     const val KEY_TILE_ADDED = "tile_added"
     private const val KEY_TAP_TURNS_OFF = "notification_tap_turns_off"
@@ -34,24 +39,43 @@ object SensorState {
     private const val KEY_SUSPENDED = "apps_suspended"
     private const val KEY_SHOW_SYSTEM_APPS = "show_system_apps"
 
+    /**
+     * The live state file. Values that older versions kept in "settings" are moved over once.
+     */
+    @Synchronized
+    private fun state(context: Context): SharedPreferences {
+        val app = context.applicationContext
+        val sp = app.getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE)
+        if (!sp.contains(KEY_MIGRATED)) {
+            val old = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val keys = listOf(KEY_OFF, KEY_SUSPENDED, KEY_TILE_ADDED)
+            val edit = sp.edit()
+            for (key in keys) {
+                if (old.contains(key)) edit.putBoolean(key, old.getBoolean(key, false))
+            }
+            edit.putBoolean(KEY_MIGRATED, true).commit()
+            val cleanup = old.edit()
+            for (key in keys) cleanup.remove(key)
+            cleanup.apply()
+        }
+        return sp
+    }
+
     /** Lets a screen react when the state changes from somewhere else (notification, widget, tile). */
     fun addListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .registerOnSharedPreferenceChangeListener(listener)
+        state(context).registerOnSharedPreferenceChangeListener(listener)
     }
 
     fun removeListener(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .unregisterOnSharedPreferenceChangeListener(listener)
+        state(context).unregisterOnSharedPreferenceChangeListener(listener)
     }
 
     /** True when Sensor Switch is on, which means sensors are turned off. */
     fun isOff(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_OFF, false)
+        state(context).getBoolean(KEY_OFF, false)
 
     fun setOff(context: Context, off: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_OFF, off).apply()
+        state(context).edit().putBoolean(KEY_OFF, off).apply()
     }
 
     /** Tapping the notification turns Sensor Switch off (default). Otherwise it opens the app. */
@@ -104,11 +128,10 @@ object SensorState {
 
     /** True while Sensor Switch is paused (sensors allowed) because an allowed app is open. */
     fun suspended(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SUSPENDED, false)
+        state(context).getBoolean(KEY_SUSPENDED, false)
 
     fun setSuspended(context: Context, value: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_SUSPENDED, value).apply()
+        state(context).edit().putBoolean(KEY_SUSPENDED, value).apply()
     }
 
     /** Whether the allowed apps list also shows system apps. */
@@ -125,10 +148,9 @@ object SensorState {
      * records it (added, removed, or shown while the panel is open).
      */
     fun tileAdded(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_TILE_ADDED, false)
+        state(context).getBoolean(KEY_TILE_ADDED, false)
 
     fun setTileAdded(context: Context, value: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_TILE_ADDED, value).apply()
+        state(context).edit().putBoolean(KEY_TILE_ADDED, value).apply()
     }
 }

@@ -56,6 +56,15 @@ object AutoOff {
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /** Lets a screen react the moment the timer starts or stops. Keep a reference to the listener. */
+    fun addListener(context: Context, listener: android.content.SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs(context.applicationContext).registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun removeListener(context: Context, listener: android.content.SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs(context.applicationContext).unregisterOnSharedPreferenceChangeListener(listener)
+    }
+
     /** When the timer ends (wall clock, in ms), or 0 when no timer is running. */
     fun endTime(context: Context): Long = prefs(context).getLong(KEY_END, 0L)
 

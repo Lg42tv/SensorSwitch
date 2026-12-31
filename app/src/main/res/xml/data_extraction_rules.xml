@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live state is not backed up or moved to a new phone. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="state.xml" />
+        <exclude domain="sharedpref" path="timer_state.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="state.xml" />
+        <exclude domain="sharedpref" path="timer_state.xml" />
+    </device-transfer>
+</data-extraction-rules>

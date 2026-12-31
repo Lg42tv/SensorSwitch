@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live state is not backed up: a restored phone must not think Sensor Switch is on. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="state.xml" />
+    <exclude domain="sharedpref" path="timer_state.xml" />
+</full-backup-content>

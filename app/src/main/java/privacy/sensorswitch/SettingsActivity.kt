@@ -28,11 +28,14 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.ImageView
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.doOnPreDraw
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -84,6 +87,31 @@ class SettingsActivity : AppCompatActivity() {
         setupAutoOff()
         setupModeDropdown()
         setupPalettes()
+
+        // Opened again after a mode or palette change: fade in and stay where the user was
+        if (intent.getBooleanExtra(EXTRA_RESTART, false)) {
+            ThemeHelper.fade(this, close = false)
+            val scrollY = intent.getIntExtra(EXTRA_SCROLL_Y, 0)
+            val paletteX = intent.getIntExtra(EXTRA_PALETTE_X, 0)
+            val scroll = findViewById<ScrollView>(R.id.settingsScroll)
+            val palettes = findViewById<HorizontalScrollView>(R.id.paletteScroll)
+            scroll.doOnPreDraw { scroll.scrollTo(0, scrollY) }
+            palettes.doOnPreDraw { palettes.scrollTo(paletteX, 0) }
+        }
+    }
+
+    /**
+     * Applies a new mode or palette by opening this screen again with a short fade, at the same
+     * scroll position and with the palette row at the same place.
+     */
+    private fun restartWithTheme() {
+        val again = Intent(this, SettingsActivity::class.java)
+            .putExtra(EXTRA_RESTART, true)
+            .putExtra(EXTRA_SCROLL_Y, findViewById<ScrollView>(R.id.settingsScroll).scrollY)
+            .putExtra(EXTRA_PALETTE_X, findViewById<HorizontalScrollView>(R.id.paletteScroll).scrollX)
+        ThemeHelper.fade(this, close = true)
+        startActivity(again)
+        finish()
     }
 
     // ----- Notifications on or off. Android decides, so this sends the user there -----
@@ -278,7 +306,7 @@ class SettingsActivity : AppCompatActivity() {
             if (position != ThemeHelper.get(this)) {
                 ThemeHelper.set(this, position)
                 SensorWidgetProvider.updateAll(applicationContext, null)
-                recreate()
+                restartWithTheme()
             }
         }
     }
@@ -308,7 +336,7 @@ class SettingsActivity : AppCompatActivity() {
                 if (palette != ThemeHelper.getPalette(this)) {
                     ThemeHelper.setPalette(this, palette)
                     SensorWidgetProvider.updateAll(applicationContext, null)
-                    recreate()
+                    restartWithTheme()
                 }
             }
             container.addView(swatch)
@@ -318,5 +346,8 @@ class SettingsActivity : AppCompatActivity() {
 
     private companion object {
         const val MAX_CUSTOM_MINUTES = 1440 // 24 hours
+        const val EXTRA_RESTART = "restart"
+        const val EXTRA_SCROLL_Y = "scroll_y"
+        const val EXTRA_PALETTE_X = "palette_x"
     }
 }
