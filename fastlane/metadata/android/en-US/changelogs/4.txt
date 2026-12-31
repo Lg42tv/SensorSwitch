@@ -1,0 +1,4 @@
+- Add app search
+- Tile long press opens the app
+- Redesign main page with status card
+- General layout improvements

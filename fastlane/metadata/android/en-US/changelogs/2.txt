@@ -1,0 +1,6 @@
+- Auto turn off
+- Start on boot
+- countdown timer
+- Launcher shortcuts 
+- Automation intents
+- bug fixes
